@@ -1104,4 +1104,8 @@
         <item quantity="one">%d podcast</item>
         <item quantity="other">%d podcasts</item>
     </plurals>
+    <string name="feed_ad_skip">Ad skip time</string>
+    <string name="feed_ad_skip_off">Off. Set a time to show a \"Skip ad\" button in the player.</string>
+    <string name="feed_ad_skip_message">The \"Skip ad\" button in the player jumps ahead by this many seconds. Use 0 to hide the button.</string>
+    <string name="skip_ad_label">Skip ad (%1$d s)</string>
 </resources>
