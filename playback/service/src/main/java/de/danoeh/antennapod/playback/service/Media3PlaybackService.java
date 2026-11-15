@@ -58,6 +58,7 @@ import de.danoeh.antennapod.playback.service.internal.EpisodeSleepTimer;
 import de.danoeh.antennapod.playback.service.internal.VolumeController;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.DBWriter;
+import de.danoeh.antennapod.storage.database.PlaylistPlayback;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerType;
@@ -94,6 +95,7 @@ public class Media3PlaybackService extends MediaLibraryService {
     private Disposable mediaLoaderDisposable;
     private Disposable positionObserverDisposable;
     private Disposable queueLoaderDisposable;
+    private volatile boolean playingFromPlaylist = false;
     private Disposable chapterArtworkDisposable;
     private int lastChapterArtworkIndex = -1;
     private long lastPositionSaveTime = 0;
@@ -525,7 +527,10 @@ public class Media3PlaybackService extends MediaLibraryService {
                                 /* startPosition */ -1, /* ended */ false, /* skipped */ false,
                                 /* wasPlayed */ String.valueOf(previousMediaId).equals(previousPlayedMediaId));
                     }
-                    return DBReader.getFeedMedia(mediaId);
+                    FeedMedia media = DBReader.getFeedMedia(mediaId);
+                    playingFromPlaylist = media.getItem() != null
+                            && PlaylistPlayback.isPlayingFromPlaylist(this, media.getItem());
+                    return media;
                 })
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
@@ -534,7 +539,8 @@ public class Media3PlaybackService extends MediaLibraryService {
                                 return;
                             }
                             media.setPosition((int) player.getCurrentPosition());
-                            if (media.getItem() != null && !media.getItem().isTagged(FeedItem.TAG_QUEUE)) {
+                            if (media.getItem() != null && !media.getItem().isTagged(FeedItem.TAG_QUEUE)
+                                    && !playingFromPlaylist) {
                                 DBWriter.addQueueItem(this, media.getItem());
                             }
                             switchToPlayable(media);
@@ -775,7 +781,7 @@ public class Media3PlaybackService extends MediaLibraryService {
         int startPosition = playbackStartPosition;
         boolean wasPlayed = String.valueOf(media.getId()).equals(playedMediaId);
         queueLoaderDisposable = Maybe.fromCallable(() -> {
-            FeedItem nextItem = DBReader.getNextInQueue(item);
+            FeedItem nextItem = PlaylistPlayback.getNextItem(this, item, wasSkipped);
             boolean hasNext = nextItem != null && nextItem.getMedia() != null;
             PlayableUtils.updateDatabaseAfterPlayback(this, media, startPosition, ended, wasSkipped, wasPlayed);
             if (hasNext) {
