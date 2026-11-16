@@ -1113,4 +1113,10 @@
     <string name="pref_player_style_title">Player style</string>
     <string name="player_style_modern">Modern</string>
     <string name="player_style_classic">Classic</string>
+    <string name="pref_playlist_end_action_title">At the end of a playlist</string>
+    <string name="pref_playlist_end_action_next_playlist">Continue with the next playlist</string>
+    <string name="pref_playlist_end_action_stop">Stop</string>
+    <string name="playlist_rule_auto_download_limit">This playlist auto-downloads, so each podcast needs a number of episodes (up to %1$d).</string>
+    <string name="playlist_auto_download_needs_limit_title">Set a number of episodes first</string>
+    <string name="playlist_auto_download_needs_limit_message">Auto-download needs a number of episodes for each podcast, so it cannot fill your storage. Change the rules set to \"All unplayed\", then turn on auto-download.</string>
 </resources>
