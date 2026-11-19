@@ -1150,8 +1150,10 @@
     <string name="player_next_label">Next</string>
     <string name="pref_player_style_title">Player style</string>
     <string name="castlist_settings_title">Castlist features</string>
-    <string name="castlist_settings_summary">Player style, playlists, episode filter style</string>
+    <string name="castlist_settings_summary">Player, playlists, episode filter style</string>
     <string name="castlist_settings_player">Player</string>
+    <string name="pref_notification_ad_skip_title">Skip ad in notification</string>
+    <string name="pref_notification_ad_skip_summary">Show the Skip ad button on the lock screen and in the notification, for podcasts with an ad skip time</string>
     <string name="player_style_modern">Modern</string>
     <string name="player_style_classic">Classic</string>
     <string name="playlist_show_in_android_auto">Show in Android Auto</string>
