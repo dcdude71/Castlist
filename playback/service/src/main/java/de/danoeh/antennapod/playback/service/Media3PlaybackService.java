@@ -50,6 +50,7 @@ import de.danoeh.antennapod.playback.cast.CastPlayerWrapper;
 import de.danoeh.antennapod.playback.service.internal.AntennaPodForwardingPlayer;
 import de.danoeh.antennapod.playback.service.internal.ExoPlayerUtils;
 import de.danoeh.antennapod.playback.service.internal.MediaLibrarySessionCallback;
+import de.danoeh.antennapod.playback.service.internal.NotificationAdSkip;
 import de.danoeh.antennapod.playback.service.internal.PlayableUtils;
 import de.danoeh.antennapod.playback.service.internal.SkipUtils;
 import de.danoeh.antennapod.playback.service.internal.SleepTimer;
@@ -598,6 +599,7 @@ public class Media3PlaybackService extends MediaLibraryService {
 
     private void switchToPlayable(FeedMedia media) {
         currentPlayable = media;
+        NotificationAdSkip.onPlayableChanged(this, media, () -> sessionCallback.refreshNotification(mediaSession));
         playbackStartPosition = Math.max(currentPlayable.getPosition(), 0);
         playedDurationCountedUntil = playbackStartPosition;
 
