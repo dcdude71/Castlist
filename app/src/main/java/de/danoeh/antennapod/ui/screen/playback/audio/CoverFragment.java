@@ -168,6 +168,7 @@ public class CoverFragment extends Fragment {
         viewBinding.txtvPodcastTitle.setOnClickListener(v -> openFeed(media.getItem().getFeed()));
         viewBinding.txtvPodcastTitle.setOnLongClickListener(v -> copyText(media.getFeedTitle()));
         viewBinding.txtvEpisodeTitle.setText(media.getEpisodeTitle());
+        PlaylistLine.update(viewBinding);
         viewBinding.txtvEpisodeTitle.setOnLongClickListener(v -> copyText(media.getEpisodeTitle()));
         viewBinding.txtvEpisodeTitle.setOnClickListener(v -> {
             int lines = viewBinding.txtvEpisodeTitle.getLineCount();
