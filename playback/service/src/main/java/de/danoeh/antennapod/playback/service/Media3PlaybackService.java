@@ -782,7 +782,7 @@ public class Media3PlaybackService extends MediaLibraryService {
         }
         int startPosition = playbackStartPosition;
         boolean wasPlayed = String.valueOf(media.getId()).equals(playedMediaId);
-        boolean fromPlaylist = PlaylistPlayback.getActivePlaylist(this) != PlaylistPlayback.NO_PLAYLIST;
+        boolean fromPlaylist = PlaylistPlayback.isActive(this);
         queueLoaderDisposable = Maybe.fromCallable(() -> {
             FeedItem nextItem = PlaylistPlayback.getNextItem(this, item, wasSkipped);
             boolean hasNext = nextItem != null && nextItem.getMedia() != null;
