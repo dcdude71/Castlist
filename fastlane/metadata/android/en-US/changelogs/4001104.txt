@@ -1,0 +1,1 @@
+The car player is now part of the app instead of a separate entry in recent apps, and its ✕ button takes you to Castlist's Home screen. Fixes the car player sometimes showing the previous episode after a change.
