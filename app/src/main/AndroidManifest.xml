@@ -299,7 +299,6 @@
             android:exported="false"
             android:label="@string/car_player_title"
             android:launchMode="singleTask"
-            android:taskAffinity=""
             android:theme="@style/Theme.AntennaPod.Dark.NoTitle" />
 
         <receiver

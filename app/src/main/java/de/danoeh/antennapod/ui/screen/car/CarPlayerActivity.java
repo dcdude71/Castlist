@@ -81,15 +81,18 @@ import de.danoeh.antennapod.storage.database.PlaylistPlayback;
 import de.danoeh.antennapod.storage.database.PlaylistReader;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
+import de.danoeh.antennapod.ui.appstartintent.MainActivityStarter;
 import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
 import de.danoeh.antennapod.ui.chapters.ChapterUtils;
 import de.danoeh.antennapod.ui.common.PlaylistTime;
 import de.danoeh.antennapod.ui.episodes.ImageResourceUtils;
 import de.danoeh.antennapod.ui.episodes.PlaybackSpeedUtils;
+import de.danoeh.antennapod.ui.screen.home.HomeFragment;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class CarPlayerActivity extends AppCompatActivity {
@@ -101,6 +104,8 @@ public class CarPlayerActivity extends AppCompatActivity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final CompositeDisposable disposables = new CompositeDisposable();
+    @Nullable
+    private Disposable mediaDisposable;
     private final List<View> tiles = new ArrayList<>();
 
     private View playerView;
@@ -193,7 +198,7 @@ public class CarPlayerActivity extends AppCompatActivity {
         cover.setClipToOutline(true);
         cover.setBackground(rounded(ContextCompat.getColor(this, R.color.car_surface), 18, 0, 0));
 
-        findViewById(R.id.carExit).setOnClickListener(v -> exit());
+        findViewById(R.id.carExit).setOnClickListener(v -> close());
         findViewById(R.id.carRewind).setOnClickListener(v -> PlaybackController.bindToMedia3Service(this,
                 controller -> {
                     if (controller.getCurrentMediaItem() != null) {
@@ -295,6 +300,12 @@ public class CarPlayerActivity extends AppCompatActivity {
         finish();
     }
 
+    private void close() {
+        CarBluetooth.markDismissed(this);
+        new MainActivityStarter(this).withFragmentLoaded(HomeFragment.TAG).withClearBackStack().start();
+        finish();
+    }
+
     private final BroadcastReceiver powerReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -318,6 +329,9 @@ public class CarPlayerActivity extends AppCompatActivity {
         super.onDestroy();
         handler.removeCallbacksAndMessages(null);
         disposables.clear();
+        if (mediaDisposable != null) {
+            mediaDisposable.dispose();
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -347,7 +361,10 @@ public class CarPlayerActivity extends AppCompatActivity {
 
     private void loadMedia() {
         Context context = getApplicationContext();
-        disposables.add(Single.fromCallable(() -> {
+        if (mediaDisposable != null) {
+            mediaDisposable.dispose();
+        }
+        mediaDisposable = Single.fromCallable(() -> {
             PlayerState state = new PlayerState();
             state.media = DBReader.getFeedMedia(PlaybackPreferences.getCurrentlyPlayingFeedMediaId());
             if (state.media != null) {
@@ -359,7 +376,7 @@ public class CarPlayerActivity extends AppCompatActivity {
         })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::showMedia, error -> Log.e(TAG, Log.getStackTraceString(error))));
+                .subscribe(this::showMedia, error -> Log.e(TAG, Log.getStackTraceString(error)));
     }
 
     @NonNull
@@ -439,6 +456,9 @@ public class CarPlayerActivity extends AppCompatActivity {
             return;
         }
         loadedImage = image;
+        if (coverTarget != null) {
+            Glide.with(this).clear(coverTarget);
+        }
         Glide.with(this)
                 .load(ImageResourceUtils.getEpisodeListImageLocation(media))
                 .error(Glide.with(this).load(ImageResourceUtils.getFallbackImageLocation(media)))
