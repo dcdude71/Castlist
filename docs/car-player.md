@@ -9,7 +9,7 @@ A full-screen player with big buttons, for cars without Android Auto or CarPlay.
 
 - Or let it open by itself when your car's Bluetooth connects (see below).
 
-Tap **✕** (or Back) to leave. The screen stays on while the car player is open; change that with **Keep screen on**.
+Tap **✕** to go to Castlist's Home screen, or Back to return to where you were. The screen stays on while the car player is open; change that with **Keep screen on**.
 
 ## The screen
 
@@ -33,7 +33,7 @@ While one of those devices is connected:
 
 - Opening Castlist (its icon, a shortcut, or tapping the player) takes you to the car player.
 - A notification, **Connected to …**, opens the car player with one tap, handy when the phone was locked or showing another app. Turn it off with **Notification when connected**.
-- Tap **✕** to use the normal player instead; Castlist won't switch back until the next time the car connects.
+- Tap **✕** to use the normal app instead; Castlist won't switch back until the next time the car connects.
 
 When the car disconnects, a car player that opened this way closes and the notification goes away. Android doesn't let apps jump in front of what you're doing on their own, so the car player waits until you open Castlist or tap the notification. Playback doesn't start by itself.
 
