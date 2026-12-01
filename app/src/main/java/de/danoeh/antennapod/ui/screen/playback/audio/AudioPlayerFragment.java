@@ -344,7 +344,7 @@ public class AudioPlayerFragment extends Fragment implements
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onFeedSkipForwardChanged(FeedSkipForwardEvent event) {
-        loadMediaInfo(false);
+        loadMediaInfo();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
