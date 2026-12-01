@@ -101,13 +101,15 @@ public class ChapterUtilsCacheTest {
     public void failedLoadIsNotCached() throws Exception {
         long id = nextMediaId.getAndIncrement();
         File localFile = new File(temporaryFolder.getRoot(), "episode.mp3");
+        // Downloaded episodes of content:// feeds are read through the resolver (#8892), so use a web URL here
+        String downloadUrl = "https://example.invalid/episode" + id;
 
-        FeedMedia failed = createMedia(id, localFile.getAbsolutePath(), STREAM_URL + id, 1);
+        FeedMedia failed = createMedia(id, localFile.getAbsolutePath(), downloadUrl, 1);
         ChapterUtils.loadChapters(failed, context, false);
         assertEquals(0, failed.getChapters().size());
 
         FileUtils.copyFile(fixture, localFile);
-        FeedMedia retried = createMedia(id, localFile.getAbsolutePath(), STREAM_URL + id, 1);
+        FeedMedia retried = createMedia(id, localFile.getAbsolutePath(), downloadUrl, 1);
         ChapterUtils.loadChapters(retried, context, false);
         assertEquals(4, retried.getChapters().size());
     }
