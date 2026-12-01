@@ -9,7 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import de.danoeh.antennapod.event.FeedSkipForwardEvent;
 import de.danoeh.antennapod.model.feed.FeedMedia;
-import de.danoeh.antennapod.model.playback.Playable;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 
 /**
@@ -38,9 +37,9 @@ public final class FeedSkipForward {
     }
 
     /** The forward skip time to use for this media, in seconds. */
-    public static int getEffectiveSeconds(@Nullable Playable playable) {
-        if (playable instanceof FeedMedia && ((FeedMedia) playable).getItem() != null) {
-            return getEffectiveSeconds(((FeedMedia) playable).getItem().getFeedId());
+    public static int getEffectiveSeconds(@Nullable FeedMedia media) {
+        if (media != null && media.getItem() != null) {
+            return getEffectiveSeconds(media.getItem().getFeedId());
         }
         return UserPreferences.getFastForwardSecs();
     }

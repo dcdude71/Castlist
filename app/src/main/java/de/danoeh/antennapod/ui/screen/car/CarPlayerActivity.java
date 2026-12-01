@@ -70,7 +70,6 @@ import de.danoeh.antennapod.model.feed.Chapter;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
-import de.danoeh.antennapod.model.playback.Playable;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.playback.service.PlaybackController;
 import de.danoeh.antennapod.playback.service.PlaybackServiceInterface;
@@ -346,7 +345,7 @@ public class CarPlayerActivity extends AppCompatActivity {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onPositionChanged(PlaybackPositionEvent event) {
-        if (event.getPosition() == Playable.INVALID_TIME || event.getDuration() == Playable.INVALID_TIME) {
+        if (event.getPosition() == FeedMedia.INVALID_TIME || event.getDuration() == FeedMedia.INVALID_TIME) {
             return;
         }
         updatePosition(event.getPosition(), event.getDuration());
@@ -518,7 +517,7 @@ public class CarPlayerActivity extends AppCompatActivity {
                 && PlaybackPreferences.getCurrentPlayerStatus() == PlaybackPreferences.PLAYER_STATUS_PLAYING) {
             PlaybackController.bindToMedia3Service(this, controller -> controller.pause());
         } else {
-            new PlaybackServiceStarter(this, currentMedia).callEvenIfRunning(true).start();
+            new PlaybackServiceStarter(this, currentMedia).start();
         }
     }
 
@@ -566,7 +565,7 @@ public class CarPlayerActivity extends AppCompatActivity {
                     } else if (playlistId != PlaylistPlayback.NO_PLAYLIST) {
                         PlaylistPlayback.start(context, playlistId);
                     }
-                    new PlaybackServiceStarter(context, media).callEvenIfRunning(true).start();
+                    new PlaybackServiceStarter(context, media).start();
                 }, error -> Log.e(TAG, Log.getStackTraceString(error))));
     }
 

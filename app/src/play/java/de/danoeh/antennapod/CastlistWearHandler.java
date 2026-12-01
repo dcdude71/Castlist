@@ -86,7 +86,6 @@ final class CastlistWearHandler {
         Context appContext = context.getApplicationContext();
         PlaylistPlayback.start(appContext, target);
         new PlaybackServiceStarter(appContext, first.getMedia())
-                .callEvenIfRunning(true)
                 .start();
     }
 }

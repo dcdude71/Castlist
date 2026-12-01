@@ -103,8 +103,7 @@ public class PlaylistWidget extends AppWidgetProvider {
     }
 
     public static void onPlayerStatus(@NonNull Context context, @Nullable WidgetUpdater.WidgetState state) {
-        if (state == null || (state.status != PlayerStatus.PLAYING && state.status != PlayerStatus.PAUSED
-                && state.status != PlayerStatus.STOPPED && state.status != PlayerStatus.ERROR)) {
+        if (state == null) {
             return;
         }
         boolean nowPlaying = state.status == PlayerStatus.PLAYING;
