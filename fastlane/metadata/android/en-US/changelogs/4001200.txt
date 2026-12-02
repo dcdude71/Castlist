@@ -1,0 +1,1 @@
+Play playlists on your watch, without the phone: turn on Settings › Castlist features › Watch, then tick "Sync to watch" in a playlist's menu. The watch downloads the next episodes over its own Wi-Fi (or copies them from the phone), plays them through Bluetooth headphones, and tells the phone where you stopped. The watch app is experimental.
