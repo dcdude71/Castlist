@@ -129,6 +129,7 @@ public class Media3PlaybackService extends MediaLibraryService {
         exoPlayer = ExoPlayerUtils.buildPlayer(this);
         Player maybeCastPlayer = CastPlayerWrapper.wrap(exoPlayer, this);
         player = new AntennaPodForwardingPlayer(maybeCastPlayer) {
+            @Override
             public void stop() {
                 logTransitionCommand("stop");
                 super.stop();
@@ -140,7 +141,6 @@ public class Media3PlaybackService extends MediaLibraryService {
                 super.pause();
             }
 
-            @Override
             @Override
             public void play() {
                 if (handleStreamingConfirmation()) {

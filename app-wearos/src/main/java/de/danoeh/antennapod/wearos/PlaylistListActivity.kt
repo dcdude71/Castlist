@@ -30,18 +30,29 @@ import de.danoeh.antennapod.ui.common.PlaylistTime
 import de.danoeh.antennapod.ui.common.R as CommonR
 import de.danoeh.antennapod.wearos.composable.ListItem
 import de.danoeh.antennapod.wearos.composable.ListScaffold
+import de.danoeh.antennapod.wearos.offline.PlayOnActivity
+import de.danoeh.antennapod.wearos.offline.WatchPlaylistRows
+import de.danoeh.antennapod.wearos.offline.WatchStore
 
 class PlaylistListActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val viewModel = ViewModelProvider(this)[PlaylistListViewModel::class.java]
+        WatchStore.load(this)
 
         setContent {
             MaterialTheme(colorScheme = dynamicColorScheme(this) ?: MaterialTheme.colorScheme) {
                 val uiState by viewModel.uiState.collectAsState()
+                val watch by WatchStore.snapshot.collectAsState()
+                val shown = WatchPlaylistRows.withWatch(this, uiState, watch)
                 PlaylistListScreen(
-                    uiState = uiState,
+                    uiState = shown,
+                    onWatch = WatchPlaylistRows.onWatchCounts(watch, shown.playlists?.map { it.id } ?: emptyList()),
                     onPlay = { playlist ->
+                        if (WatchPlaylistRows.isSynced(watch, playlist.id)) {
+                            startActivity(PlayOnActivity.intent(this, playlist.id, playlist.name))
+                            return@PlaylistListScreen
+                        }
                         viewModel.play(playlist.id)
                         Toast.makeText(this, getString(CommonR.string.playlist_now_playing, playlist.name),
                             Toast.LENGTH_SHORT).show()
@@ -54,7 +65,11 @@ class PlaylistListActivity : ComponentActivity() {
 }
 
 @Composable
-fun PlaylistListScreen(uiState: PlaylistListUiState, onPlay: (CastlistWearPlaylists.Entry) -> Unit) {
+fun PlaylistListScreen(
+    uiState: PlaylistListUiState,
+    onWatch: Map<Long, Int> = emptyMap(),
+    onPlay: (CastlistWearPlaylists.Entry) -> Unit
+) {
     val scrollState = rememberScalingLazyListState()
     val playlists = uiState.playlists
 
@@ -67,13 +82,13 @@ fun PlaylistListScreen(uiState: PlaylistListUiState, onPlay: (CastlistWearPlayli
         isEmpty = playlists?.isEmpty() == true
     ) {
         items(playlists!!) { playlist ->
-            PlaylistButton(playlist = playlist, onClick = { onPlay(playlist) })
+            PlaylistButton(playlist = playlist, onWatch = onWatch[playlist.id], onClick = { onPlay(playlist) })
         }
     }
 }
 
 @Composable
-private fun PlaylistButton(playlist: CastlistWearPlaylists.Entry, onClick: () -> Unit) {
+private fun PlaylistButton(playlist: CastlistWearPlaylists.Entry, onWatch: Int? = null, onClick: () -> Unit) {
     val context = LocalContext.current
     val count = pluralStringResource(CommonR.plurals.playlist_num_episodes, playlist.episodes, playlist.episodes)
     val summary = if (playlist.timeLeftMillis > 0) {
@@ -84,13 +99,15 @@ private fun PlaylistButton(playlist: CastlistWearPlaylists.Entry, onClick: () ->
         )
     } else {
         count
-    }
+    }.let { if (onWatch != null) it + " · " + stringResource(R.string.watch_on_watch_count, onWatch) else it }
     FilledTonalButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         icon = {
             Icon(
-                painter = painterResource(id = kindIcon(playlist.kind)),
+                painter = painterResource(
+                    id = if (playlist.id == WatchStore.ALL_SYNCED) R.drawable.ic_watch else kindIcon(playlist.kind)
+                ),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp)
             )

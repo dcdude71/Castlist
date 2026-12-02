@@ -163,8 +163,9 @@ public class ItemPagerFragment extends Fragment implements MaterialToolbar.OnMen
 
     @Override
     public boolean onMenuItemClick(MenuItem menuItem) {
-        } else if (item == null) {
+        if (item == null) {
             return true;
+        }
         return FeedItemMenuHandler.onMenuItemClicked(this, menuItem.getItemId(), item);
     }
 

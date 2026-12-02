@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Castlist: playlists played on the watch (watch-only strings) -->
+<resources>
+    <plurals name="watch_did_not_fit">
+        <item quantity="one">%1$s: %2$d episode didn\'t fit. Raise the limit on the phone.</item>
+        <item quantity="other">%1$s: %2$d episodes didn\'t fit. Raise the limit on the phone.</item>
+    </plurals>
+    <plurals name="watch_more_on_watch">
+        <item quantity="one">%1$s · %2$d more on watch</item>
+        <item quantity="other">%1$s · %2$d more on watch</item>
+    </plurals>
+    <plurals name="watch_storage_summary">
+        <item quantity="one">%1$d episode · last sync %2$s</item>
+        <item quantity="other">%1$d episodes · last sync %2$s</item>
+    </plurals>
+    <string name="watch_all_synced">All synced</string>
+    <string name="watch_choose_episode">Choose episode</string>
+    <string name="watch_connect_headphones">Headphones</string>
+    <string name="watch_episodes_on_watch">%1$s · on watch</string>
+    <string name="watch_nothing_on_watch">Nothing on the watch yet</string>
+    <string name="watch_now_playing_on_watch">Playing on watch</string>
+    <string name="watch_on_watch_count">%1$d on watch</string>
+    <string name="watch_on_watch">On watch</string>
+    <string name="watch_phone_connected">Connected</string>
+    <string name="watch_phone_not_reachable">Not reachable</string>
+    <string name="watch_play_from_here_hint">Tap ▶ to play from that episode</string>
+    <string name="watch_play_on_phone">Phone</string>
+    <string name="watch_play_on">Play %1$s on</string>
+    <string name="watch_play_on_watch">Watch</string>
+    <string name="watch_storage_never_synced">Not synced yet</string>
+    <string name="watch_storage_title">On this watch</string>
+    <string name="watch_sync_channel">Playlist sync</string>
+    <string name="watch_syncing_episode">Copying %1$d of %2$d</string>
+    <string name="watch_syncing">Syncing…</string>
+    <string name="watch_sync_now_summary">Over Wi-Fi, or from the phone</string>
+</resources>

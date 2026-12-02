@@ -26,6 +26,9 @@ final class CastlistWearHandler {
     }
 
     static boolean handle(@NonNull Context context, @NonNull String path, @NonNull String sourceNodeId) {
+        if (CastlistWatchSync.handleMessage(context, path, sourceNodeId)) {
+            return true;
+        }
         if (CastlistWearPlaylists.PLAYLISTS.equals(path)) {
             byte[] payload = CastlistWearPlaylists.toBytes(listPlaylists(context));
             Wearable.getMessageClient(context).sendMessage(sourceNodeId, path, payload)

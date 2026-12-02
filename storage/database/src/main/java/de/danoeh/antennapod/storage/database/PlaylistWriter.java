@@ -58,6 +58,7 @@ public final class PlaylistWriter {
                 copy.setDownloadedOnly(original.isDownloadedOnly());
                 copy.setManual(original.isManual());
                 copy.setKeepPlayed(original.isKeepPlayed());
+                copy.setSyncToWatch(original.isSyncToWatch());
                 id = playlists.insertPlaylist(copy);
                 playlists.setEpisodes(id, playlists.getEpisodeIds(playlistId));
                 for (PlaylistRule rule : playlists.getRules(playlistId)) {

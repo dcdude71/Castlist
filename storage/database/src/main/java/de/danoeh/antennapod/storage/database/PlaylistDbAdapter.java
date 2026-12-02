@@ -36,6 +36,7 @@ public class PlaylistDbAdapter {
     private static final String KEY_ITEM = "item";
     private static final String KEY_MANUAL = "manual";
     private static final String KEY_KEEP_PLAYED = "keep_played";
+    private static final String KEY_SYNC_WATCH = "sync_watch";
 
     private static final String CREATE_TABLE_PLAYLISTS = "CREATE TABLE IF NOT EXISTS " + TABLE_NAME_PLAYLISTS + " ("
             + KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -78,6 +79,7 @@ public class PlaylistDbAdapter {
         addColumnIfMissing(db, TABLE_NAME_PLAYLISTS, KEY_DOWNLOADED_ONLY, "INTEGER NOT NULL DEFAULT 0");
         addColumnIfMissing(db, TABLE_NAME_PLAYLISTS, KEY_MANUAL, "INTEGER NOT NULL DEFAULT 0");
         addColumnIfMissing(db, TABLE_NAME_PLAYLISTS, KEY_KEEP_PLAYED, "INTEGER NOT NULL DEFAULT 0");
+        addColumnIfMissing(db, TABLE_NAME_PLAYLISTS, KEY_SYNC_WATCH, "INTEGER NOT NULL DEFAULT 0");
         db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_NAME_PLAYLIST_EPISODES + " ("
                 + KEY_PLAYLIST + " INTEGER NOT NULL, "
                 + KEY_ITEM + " INTEGER NOT NULL, "
@@ -305,6 +307,7 @@ public class PlaylistDbAdapter {
         values.put(KEY_DOWNLOADED_ONLY, playlist.isDownloadedOnly() ? 1 : 0);
         values.put(KEY_MANUAL, playlist.isManual() ? 1 : 0);
         values.put(KEY_KEEP_PLAYED, playlist.isKeepPlayed() ? 1 : 0);
+        values.put(KEY_SYNC_WATCH, playlist.isSyncToWatch() ? 1 : 0);
         return values;
     }
 
@@ -318,6 +321,7 @@ public class PlaylistDbAdapter {
         playlist.setDownloadedOnly(cursor.getInt(cursor.getColumnIndexOrThrow(KEY_DOWNLOADED_ONLY)) != 0);
         playlist.setManual(cursor.getInt(cursor.getColumnIndexOrThrow(KEY_MANUAL)) != 0);
         playlist.setKeepPlayed(cursor.getInt(cursor.getColumnIndexOrThrow(KEY_KEEP_PLAYED)) != 0);
+        playlist.setSyncToWatch(cursor.getInt(cursor.getColumnIndexOrThrow(KEY_SYNC_WATCH)) != 0);
         return playlist;
     }
 
