@@ -383,13 +383,13 @@ public class CarPlayerActivity extends AppCompatActivity {
         long podcastId = PlaylistPlayback.getActivePodcast(context);
         if (podcastId != PlaylistPlayback.NO_PLAYLIST) {
             Feed feed = findFeed(podcastId);
-            int left = PlaylistReader.getPodcastEpisodes(podcastId, Collections.emptySet()).size();
+            int left = PlaylistPlayback.getRemainingEpisodes(context).size();
             return withCount(context, feed != null ? feed.getTitle() : "", left);
         }
         long playlistId = PlaylistPlayback.getActivePlaylist(context);
         if (playlistId != PlaylistPlayback.NO_PLAYLIST) {
             Playlist playlist = PlaylistReader.getPlaylist(playlistId);
-            int left = PlaylistReader.getEpisodes(playlistId).size();
+            int left = PlaylistPlayback.getRemainingEpisodes(context).size();
             return withCount(context, playlist != null ? playlist.getName() : "", left);
         }
         return withCount(context, context.getString(R.string.queue_label), DBReader.getQueue().size());

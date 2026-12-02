@@ -61,6 +61,35 @@ public final class PlaylistPlayback {
         skippedItemIds.remove(itemId);
     }
 
+    /**
+     * Episodes still to play in the active playlist or podcast, including the current one.
+     * Episodes skipped in this session are left out: playback does not come back to them.
+     */
+    @NonNull
+    public static List<FeedItem> getRemainingEpisodes(@NonNull Context context) {
+        Set<Long> skippedIds;
+        synchronized (skippedItemIds) {
+            skippedIds = new HashSet<>(skippedItemIds);
+        }
+        List<FeedItem> episodes;
+        long podcastId = getActivePodcast(context);
+        long playlistId = getActivePlaylist(context);
+        if (podcastId != NO_PLAYLIST) {
+            episodes = PlaylistReader.getPodcastEpisodes(podcastId, skippedIds);
+        } else if (playlistId != NO_PLAYLIST) {
+            episodes = PlaylistReader.getEpisodes(playlistId, skippedIds);
+        } else {
+            return new ArrayList<>();
+        }
+        List<FeedItem> remaining = new ArrayList<>();
+        for (FeedItem item : episodes) {
+            if (!skippedIds.contains(item.getId())) {
+                remaining.add(item);
+            }
+        }
+        return remaining;
+    }
+
     public static long getActivePlaylist(@NonNull Context context) {
         return getPrefs(context).getLong(PREF_ACTIVE_PLAYLIST, NO_PLAYLIST);
     }
