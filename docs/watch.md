@@ -2,7 +2,7 @@
 
 > **Experimental.** The watch app is provided as is and is not supported. Installing it means sideloading an APK onto the watch over wireless debugging ([see below](#installing-the-watch-app)), which is fiddly and can break with watch or phone updates. If it doesn't work for you, I can't help you set it up or fix it. The phone app works the same with or without it.
 
-Castlist has a companion app for Wear OS watches (Galaxy Watch, Pixel Watch and others). It is a **remote control**: the phone does the playing, the watch starts and controls it.
+Castlist has a companion app for Wear OS watches (Galaxy Watch, Pixel Watch and others). It is a **remote control**: the phone does the playing, the watch starts and controls it. Optionally, it can also [play playlists on the watch](#playing-playlists-on-the-watch), without the phone.
 
 ## What it does
 
@@ -10,7 +10,20 @@ Castlist has a companion app for Wear OS watches (Galaxy Watch, Pixel Watch and 
 - **Playlists**: your playlists, with the same icons as on the phone (✦ smart, ≡ manual), how many episodes each holds and the time left. Tap one to start it on the phone, from the top. **All playlists** starts your playlists from the top, like the ▶ button in the Playlists tab.
 - **Queue**, **Downloads**, **Episodes** and **Subscriptions**: browse the phone's lists and start an episode from the watch.
 
-The watch needs to be connected to the phone (Bluetooth or Wi-Fi, as for notifications). Episodes are not copied to the watch.
+The watch needs to be connected to the phone (Bluetooth or Wi-Fi, as for notifications). Episodes are not copied to the watch, unless you turn on playlists on the watch (below).
+
+## Playing playlists on the watch
+
+Off by default. Turn it on in **Settings → Castlist features → Watch → Play playlists on the watch**. Then, in a playlist's ⋮ menu on the phone, tick **Sync to watch** for each playlist you want on the watch.
+
+- **What is copied:** the next episodes of each synced playlist (3 by default, **Episodes per playlist**), within the **Watch storage limit** (2 GB by default, up to 6 GB). Playlists higher in the Playlists tab come first; the watch says when episodes didn't fit.
+- **How:** the watch downloads episodes over its own Wi-Fi, which is much faster, and copies from the phone when it can't (no Wi-Fi, or a podcast that needs a login). It never uses the watch's mobile data. Turn off **Download on the watch's Wi-Fi** to copy from the phone only.
+- **When:** about every hour while the watch charges, or right away with **Sync now** (on the phone, or on the watch under **On this watch**).
+- **Playing:** tap a synced playlist on the watch and choose **Phone** or **Watch**, or **Choose episode** to start from a particular one. **All synced** plays all your synced playlists on the watch. Playing on the watch needs Bluetooth headphones; if none are connected, the player shows a **Headphones** button. Turn the crown or bezel to change the volume. Skip forward uses the podcast's skip forward time, and each podcast plays at its speed.
+- **Back on the phone:** where you stopped and the episodes you finished are sent to the phone when the watch reconnects. Finished episodes leave the watch and the playlists move on as usual.
+- **Turning it off** deletes the episodes from the watch the next time it connects.
+
+Some podcasts insert different ads into each download, so the watch's copy can be a few seconds longer or shorter than the phone's. Your place can then be a few seconds off when you switch between them.
 
 ## Which Castlist works with the watch
 
