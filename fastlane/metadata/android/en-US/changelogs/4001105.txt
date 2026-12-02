@@ -1,0 +1,1 @@
+Now based on AntennaPod 3.13: audio and video share one player, plus fixes for chapters, the sleep timer and several crashes, and updated translations. In a playlist, episodes you skip no longer count in the car player's "left" count or in the player's time left.
