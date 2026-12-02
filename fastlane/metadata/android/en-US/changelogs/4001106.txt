@@ -1,0 +1,1 @@
+Fixes the next episode sometimes staying silent after an episode ends, until you pressed pause and play: Castlist now starts it again by itself after a few seconds. The playback log records more detail to find the cause.
