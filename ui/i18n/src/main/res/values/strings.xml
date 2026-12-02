@@ -1347,4 +1347,31 @@
     <string name="car_bluetooth_open">Tap to open the car player</string>
     <string name="pref_car_shortcut_title">Add to home screen</string>
     <string name="pref_car_shortcut_summary">A shortcut that opens the car player</string>
+
+    <!-- Castlist: playlists on the watch -->
+    <string name="watch_sync_category">Watch</string>
+    <string name="pref_watch_sync_title">Play playlists on the watch</string>
+    <string name="pref_watch_sync_summary">Copy chosen playlists to the watch and play them there, even without the phone</string>
+    <string name="pref_watch_synced_playlists_title">Synced playlists</string>
+    <string name="pref_watch_synced_playlists_summary">%1$s · turn on \"Sync to watch\" in a playlist\'s menu</string>
+    <string name="pref_watch_synced_playlists_none">None yet · turn on \"Sync to watch\" in a playlist\'s menu</string>
+    <string name="pref_watch_episodes_title">Episodes per playlist</string>
+    <string name="pref_watch_storage_title">Watch storage limit</string>
+    <string name="pref_watch_wifi_title">Download on the watch\'s Wi-Fi</string>
+    <string name="pref_watch_wifi_summary">Faster than copying from the phone. Never over the watch\'s mobile data</string>
+    <string name="pref_watch_sync_now_title">Sync now</string>
+    <string name="pref_watch_sync_now_summary">Syncs on its own while the watch charges</string>
+    <string name="pref_watch_sync_now_status">Syncs on its own while the watch charges. Last sync %1$s · %2$s</string>
+    <string name="watch_sync_now_sent">Sync started. Keep the watch near the phone.</string>
+    <string name="watch_sync_turn_off_title">Turn off playlists on the watch?</string>
+    <string name="watch_sync_turn_off_message">The episodes copied to the watch are deleted the next time it connects.</string>
+    <string name="watch_sync_turn_off_confirm">Turn off</string>
+    <string name="playlist_sync_to_watch">Sync to watch</string>
+    <plurals name="playlist_sync_to_watch_on">
+        <item quantity="one">The next episode goes to the watch on its next sync</item>
+        <item quantity="other">The next %1$d episodes go to the watch on its next sync</item>
+    </plurals>
+    <string name="watch_episodes_next">Next %1$d</string>
+    <string name="watch_storage_gb">%1$d GB</string>
+    <string name="watch_storage_used">%1$s of %2$s</string>
 </resources>

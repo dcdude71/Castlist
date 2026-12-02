@@ -61,6 +61,13 @@
         custom:showAsAction="never" />
 
     <item
+        android:id="@+id/playlist_sync_to_watch"
+        android:checkable="true"
+        android:title="@string/playlist_sync_to_watch"
+        android:visible="false"
+        custom:showAsAction="never" />
+
+    <item
         android:id="@+id/playlist_car_pin"
         android:checkable="true"
         android:title="@string/car_pin_menu"

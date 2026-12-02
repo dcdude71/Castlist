@@ -86,3 +86,10 @@ android.defaultConfig.versionName = castlistVersion.getProperty("versionName")
 android.defaultConfig.versionCode = castlistVersion.getProperty("versionCode").toInteger()
 android.buildTypes.debug.resValue "string", "app_name", "Castlist Debug"
 android.buildTypes.release.resValue "string", "app_name", "Castlist"
+
+// Castlist: playlists played on the watch
+dependencies {
+    implementation libs.androidx.media3.exoplayer
+    implementation libs.androidx.media3.session
+    implementation libs.androidx.work.runtime
+}

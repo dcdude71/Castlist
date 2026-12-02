@@ -56,6 +56,7 @@ import de.danoeh.antennapod.ui.common.ConfirmationDialog;
 import de.danoeh.antennapod.ui.common.PlaylistTime;
 import de.danoeh.antennapod.ui.screen.car.CarPins;
 import de.danoeh.antennapod.ui.screen.car.CarPlayerPreferences;
+import de.danoeh.antennapod.ui.screen.watch.WatchSyncMenu;
 import de.danoeh.antennapod.ui.episodeslist.EpisodeItemViewHolder;
 import de.danoeh.antennapod.ui.episodeslist.EpisodesListFragment;
 import de.danoeh.antennapod.ui.swipeactions.ManualPlaylistSwipeActions;
@@ -163,6 +164,14 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
                 current.setShowInAndroidAuto(!current.isShowInAndroidAuto());
                 item.setChecked(current.isShowInAndroidAuto());
                 PlaylistWriter.updatePlaylist(current);
+            }
+            return true;
+        } else if (itemId == R.id.playlist_sync_to_watch) {
+            Playlist current = playlist;
+            if (current != null) {
+                current.setSyncToWatch(!current.isSyncToWatch());
+                item.setChecked(current.isSyncToWatch());
+                WatchSyncMenu.onToggled(this, current);
             }
             return true;
         } else if (itemId == R.id.playlist_car_pin) {
@@ -423,6 +432,7 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
             toolbar.getMenu().findItem(R.id.playlist_keep_played).setChecked(current.isKeepPlayed());
             toolbar.getMenu().findItem(R.id.playlist_auto_download).setChecked(current.isAutoDownload());
             toolbar.getMenu().findItem(R.id.playlist_android_auto).setChecked(current.isShowInAndroidAuto());
+            WatchSyncMenu.update(requireContext(), toolbar.getMenu().findItem(R.id.playlist_sync_to_watch), current);
             toolbar.getMenu().findItem(R.id.playlist_car_pin)
                     .setVisible(CarPlayerPreferences.isEnabled(requireContext()));
             toolbar.getMenu().findItem(R.id.playlist_car_pin).setChecked(CarPins.isPlaylistPinned(requireContext(),

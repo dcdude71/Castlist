@@ -67,6 +67,43 @@
                 android:summary="@string/pref_car_shortcut_summary" />
     </PreferenceCategory>
 
+    <PreferenceCategory
+            android:key="prefWatchCategory"
+            android:title="@string/watch_sync_category">
+        <SwitchPreferenceCompat
+                android:key="prefWatchSync"
+                android:title="@string/pref_watch_sync_title"
+                android:summary="@string/pref_watch_sync_summary"
+                android:defaultValue="false" />
+        <Preference
+                android:dependency="prefWatchSync"
+                android:key="prefWatchSyncedPlaylists"
+                android:title="@string/pref_watch_synced_playlists_title" />
+        <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
+                android:dependency="prefWatchSync"
+                android:defaultValue="3"
+                android:entryValues="@array/watch_episodes_values"
+                android:key="prefWatchEpisodesPerPlaylist"
+                android:title="@string/pref_watch_episodes_title" />
+        <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
+                android:dependency="prefWatchSync"
+                android:defaultValue="2"
+                android:entryValues="@array/watch_storage_values"
+                android:key="prefWatchStorageLimit"
+                android:title="@string/pref_watch_storage_title" />
+        <SwitchPreferenceCompat
+                android:dependency="prefWatchSync"
+                android:key="prefWatchWifiDownload"
+                android:title="@string/pref_watch_wifi_title"
+                android:summary="@string/pref_watch_wifi_summary"
+                android:defaultValue="true" />
+        <Preference
+                android:dependency="prefWatchSync"
+                android:key="prefWatchSyncNow"
+                android:title="@string/pref_watch_sync_now_title"
+                android:summary="@string/pref_watch_sync_now_summary" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/playlists_label">
         <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
                 android:defaultValue="next_playlist"

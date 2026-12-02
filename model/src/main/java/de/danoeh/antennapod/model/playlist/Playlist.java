@@ -9,6 +9,7 @@ public class Playlist {
     private boolean downloadedOnly;
     private boolean manual;
     private boolean keepPlayed;
+    private boolean syncToWatch;
 
     public Playlist(long id, String name, boolean autoDownload, boolean showInAndroidAuto, int position) {
         this.id = id;
@@ -84,5 +85,13 @@ public class Playlist {
 
     public void setKeepPlayed(boolean keepPlayed) {
         this.keepPlayed = keepPlayed;
+    }
+
+    public boolean isSyncToWatch() {
+        return syncToWatch;
+    }
+
+    public void setSyncToWatch(boolean syncToWatch) {
+        this.syncToWatch = syncToWatch;
     }
 }

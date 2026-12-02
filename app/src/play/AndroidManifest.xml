@@ -14,6 +14,23 @@
                 <data android:scheme="wear" android:host="*" />
             </intent-filter>
         </service>
+
+        <service
+            android:name=".CastlistWatchSyncService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:path="/castlist/sync/state" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".CastlistWatchSyncReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="io.github.dcdude71.castlist.WATCH_SYNC_PUSH" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
