@@ -44,7 +44,7 @@ final class PlaylistLine {
                 emitter.onComplete();
                 return;
             }
-            List<FeedItem> episodes = PlaylistReader.getEpisodes(playlistId);
+            List<FeedItem> episodes = PlaylistPlayback.getRemainingEpisodes(context);
             long timeLeft = PlaylistReader.getTimeLeftMillis(episodes);
             emitter.onSuccess(timeLeft > 0 ? context.getString(R.string.playlist_summary, playlist.getName(),
                     context.getString(R.string.playlist_time_left,
