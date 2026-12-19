@@ -35,6 +35,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.wear.compose.material3.CircularProgressIndicator
@@ -47,8 +50,10 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.dynamicColorScheme
 import de.danoeh.antennapod.ui.common.R as CommonR
 import de.danoeh.antennapod.wearos.R
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 
 /** Now playing on the watch. The crown or bezel changes the volume. */
 class WatchPlayerActivity : ComponentActivity() {
@@ -91,25 +96,50 @@ private data class PlayerUi(
     val needsHeadphones: Boolean = false
 )
 
+private fun readPlayerUi(controller: MediaController): PlayerUi {
+    val metadata = controller.mediaMetadata
+    val duration = controller.duration
+    return PlayerUi(
+        title = metadata.title?.toString() ?: "",
+        podcast = metadata.artist?.toString() ?: "",
+        isPlaying = controller.isPlaying || (controller.playWhenReady &&
+            controller.playbackState == Player.STATE_BUFFERING),
+        progress = if (duration > 0) controller.currentPosition.toFloat() / duration else 0f,
+        remaining = (controller.mediaItemCount - controller.currentMediaItemIndex - 1).coerceAtLeast(0),
+        needsHeadphones = controller.playbackSuppressionReason ==
+            Player.PLAYBACK_SUPPRESSION_REASON_UNSUITABLE_AUDIO_OUTPUT
+    )
+}
+
 @Composable
 private fun WatchPlayerScreen(controller: MediaController?) {
     val context = LocalContext.current
     var ui by remember { mutableStateOf(PlayerUi()) }
-    LaunchedEffect(controller) {
-        while (controller != null) {
-            val metadata = controller.mediaMetadata
-            val duration = controller.duration
-            ui = PlayerUi(
-                title = metadata.title?.toString() ?: "",
-                podcast = metadata.artist?.toString() ?: "",
-                isPlaying = controller.isPlaying || (controller.playWhenReady &&
-                    controller.playbackState == Player.STATE_BUFFERING),
-                progress = if (duration > 0) controller.currentPosition.toFloat() / duration else 0f,
-                remaining = (controller.mediaItemCount - controller.currentMediaItemIndex - 1).coerceAtLeast(0),
-                needsHeadphones = controller.playbackSuppressionReason ==
-                    Player.PLAYBACK_SUPPRESSION_REASON_UNSUITABLE_AUDIO_OUTPUT
-            )
-            delay(500.milliseconds)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(controller, lifecycleOwner) {
+        if (controller == null) {
+            return@LaunchedEffect
+        }
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val playing = MutableStateFlow(controller.isPlaying)
+            ui = readPlayerUi(controller)
+            val listener = object : Player.Listener {
+                override fun onEvents(player: Player, events: Player.Events) {
+                    ui = readPlayerUi(controller)
+                    playing.value = controller.isPlaying
+                }
+            }
+            controller.addListener(listener)
+            try {
+                playing.collectLatest { isPlaying ->
+                    while (isPlaying) {
+                        delay(1.seconds)
+                        ui = readPlayerUi(controller)
+                    }
+                }
+            } finally {
+                controller.removeListener(listener)
+            }
         }
     }
     val audioManager = remember { context.getSystemService(AudioManager::class.java) }
