@@ -399,6 +399,8 @@ public class Media3PlaybackService extends MediaLibraryService {
                         "Suppression reason " + playbackSuppressionReason + " while starting next episode");
                 if (stallWaitingForFocus && playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
                     stallWaitingForFocus = false;
+                    releaseStallWakeLock();
+                    stallWakeLock = NextEpisodeWakeLock.acquire(Media3PlaybackService.this);
                     retryHandler.postDelayed(stallCheck, STALL_CHECK_DELAY_MS);
                 }
             }
