@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Castlist's own strings (see docs/adr/0001-fork-strings-outside-upstream-strings-file.md) -->
 <resources>
     <string name="pref_category_bug_reports">Bug reports</string>
     <string name="pref_playback_log_title">Record playback log</string>
