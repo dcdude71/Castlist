@@ -21,7 +21,7 @@ import java.util.List;
 import de.danoeh.antennapod.BuildConfig;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.model.playlist.Playlist;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.preferences.WatchSyncPreferences;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
@@ -143,7 +143,7 @@ public final class WatchSyncSettings {
         }
         Single.fromCallable(() -> {
             List<String> names = new ArrayList<>();
-            for (Playlist playlist : PlaylistReader.getPlaylists()) {
+            for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
                 if (playlist.isSyncToWatch()) {
                     names.add(playlist.getName());
                 }

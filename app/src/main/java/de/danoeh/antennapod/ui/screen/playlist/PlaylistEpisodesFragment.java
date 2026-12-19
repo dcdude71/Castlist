@@ -50,7 +50,7 @@ import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.model.playlist.PlaylistRule;
 import de.danoeh.antennapod.net.download.serviceinterface.AutoDownloadManager;
 import de.danoeh.antennapod.storage.database.PlaylistPlayback;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistWriter;
 import de.danoeh.antennapod.ui.common.ConfirmationDialog;
 import de.danoeh.antennapod.ui.common.PlaylistTime;
@@ -482,17 +482,17 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
     @NonNull
     @Override
     protected List<FeedItem> loadData() {
-        playlist = PlaylistReader.getPlaylist(playlistId);
+        playlist = PlaylistCatalog.getInstance().getPlaylist(playlistId);
         boolean unlimited = false;
         Set<Long> feedIds = new HashSet<>();
-        for (PlaylistRule rule : PlaylistReader.getRules(playlistId)) {
+        for (PlaylistRule rule : PlaylistCatalog.getInstance().getRules(playlistId)) {
             if (rule.getEpisodeCount() == PlaylistRule.ALL_EPISODES) {
                 unlimited = true;
             }
             feedIds.add(rule.getFeedId());
         }
         hasUnlimitedRule = unlimited;
-        List<FeedItem> items = PlaylistReader.getEpisodes(playlistId);
+        List<FeedItem> items = PlaylistCatalog.getInstance().getEpisodes(playlistId);
         for (FeedItem item : items) {
             if (playlist != null && playlist.isManual()) {
                 feedIds.add(item.getFeedId());
@@ -500,8 +500,8 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
         }
         ruleFeedIds = feedIds;
         episodeCount = items.size();
-        timeLeftMillis = PlaylistReader.getTimeLeftMillis(items);
-        hiddenByFilters = items.isEmpty() ? PlaylistReader.countEpisodesHiddenByFilters(playlistId) : 0;
+        timeLeftMillis = PlaylistCatalog.getInstance().getTimeLeftMillis(items);
+        hiddenByFilters = items.isEmpty() ? PlaylistCatalog.getInstance().countEpisodesHiddenByFilters(playlistId) : 0;
         if (preview) {
             Set<Long> ids = new HashSet<>();
             for (FeedItem item : items) {
@@ -519,7 +519,7 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
                 }
             }
         }
-        return items;
+        return new ArrayList<>(items);
     }
 
     private void clearJustAdded() {

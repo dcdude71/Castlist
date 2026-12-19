@@ -7,7 +7,11 @@ import androidx.preference.Preference;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import org.greenrobot.eventbus.EventBus;
+
 import de.danoeh.antennapod.R;
+import de.danoeh.antennapod.event.PlaylistEvent;
+import de.danoeh.antennapod.storage.database.PlaylistWriter;
 import de.danoeh.antennapod.storage.preferences.EpisodeFilterPreferences;
 import de.danoeh.antennapod.ui.preferences.screen.AnimatedPreferenceFragment;
 import de.danoeh.antennapod.ui.screen.car.CarPlayerSettings;
@@ -41,6 +45,8 @@ public class CastlistPreferencesFragment extends AnimatedPreferenceFragment {
                                     : R.string.episode_filter_style_switched_basic)
                             .setPositiveButton(android.R.string.ok, null)
                             .show();
+                    getListView().post(() -> EventBus.getDefault()
+                            .post(new PlaylistEvent(PlaylistWriter.ALL_PLAYLISTS)));
                 }
                 return true;
             });

@@ -20,7 +20,7 @@ import de.danoeh.antennapod.model.feed.FeedItemFilter;
 import de.danoeh.antennapod.model.feed.SortOrder;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.storage.database.DBReader;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -71,7 +71,7 @@ public final class CarPins {
             return;
         }
         List<Long> playlists = new ArrayList<>();
-        for (Playlist playlist : PlaylistReader.getPlaylists()) {
+        for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
             if (playlists.size() < MAX) {
                 playlists.add(playlist.getId());
             }

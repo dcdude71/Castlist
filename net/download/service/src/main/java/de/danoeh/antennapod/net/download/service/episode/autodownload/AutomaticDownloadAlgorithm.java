@@ -18,7 +18,7 @@ import de.danoeh.antennapod.model.feed.FeedPreferences;
 import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.EpisodeFilters;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.net.common.NetworkUtils;
 
@@ -57,7 +57,7 @@ public class AutomaticDownloadAlgorithm {
                 boolean autoDownloadQueueEnabled = UserPreferences.isEnableAutodownloadQueue();
                 final List<FeedItem> newItems = DBReader.getAutoDownloadCandidates(
                         globalAutoDownloadEnabled, autoDownloadQueueEnabled);
-                final List<FeedItem> playlistEpisodes = PlaylistReader.getAutoDownloadEpisodes();
+                final List<FeedItem> playlistEpisodes = PlaylistCatalog.getInstance().getAutoDownloadEpisodes();
                 final Set<Long> playlistEpisodeIds = new HashSet<>();
                 for (FeedItem episode : playlistEpisodes) {
                     playlistEpisodeIds.add(episode.getId());
@@ -76,14 +76,14 @@ public class AutomaticDownloadAlgorithm {
 
                 // filter items that are not auto downloadable
                 removeNotAutoDownloadable(candidates);
-                removeNotPlaylistDownloadable(playlistEpisodes, PlaylistReader.getDismissedEpisodeIds());
+                removeNotPlaylistDownloadable(playlistEpisodes, PlaylistCatalog.getInstance().getDismissedEpisodeIds());
                 for (FeedItem episode : playlistEpisodes) {
                     DownloadServiceInterface.get().downloadWithoutEnqueue(context, episode);
                 }
 
                 int autoDownloadableEpisodes = candidates.size();
                 int downloadedEpisodes = DBReader.getTotalEpisodeCount(new FeedItemFilter(FeedItemFilter.DOWNLOADED));
-                downloadedEpisodes -= PlaylistReader.getDownloadedEpisodeCountInPlaylists();
+                downloadedEpisodes -= PlaylistCatalog.getInstance().getDownloadedEpisodeCountInPlaylists();
                 downloadedEpisodes += DownloadServiceInterface.get().getNumberOfActiveDownloads(context);
                 int deletedEpisodes = EpisodeCleanupAlgorithmFactory.build()
                         .makeRoomForEpisodes(context, autoDownloadableEpisodes);

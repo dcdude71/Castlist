@@ -51,7 +51,7 @@ import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.model.playlist.PlaylistRule;
 import de.danoeh.antennapod.storage.database.DBReader;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistWriter;
 import de.danoeh.antennapod.ui.common.EmptyViewHandler;
 import de.danoeh.antennapod.ui.common.ImagePlaceholder;
@@ -154,11 +154,11 @@ public class PlaylistRulesFragment extends Fragment implements Toolbar.OnMenuIte
             for (Feed feed : DBReader.getFeedList()) {
                 feedMap.put(feed.getId(), feed);
             }
-            Playlist playlist = PlaylistReader.getPlaylist(playlistId);
+            Playlist playlist = PlaylistCatalog.getInstance().getPlaylist(playlistId);
             autoDownload = playlist != null && playlist.isAutoDownload();
             playlistName = playlist != null ? playlist.getName() : "";
-            episodeCount = PlaylistReader.getEpisodes(playlistId).size();
-            return new Pair<>(feedMap, PlaylistReader.getRules(playlistId));
+            episodeCount = PlaylistCatalog.getInstance().getEpisodes(playlistId).size();
+            return new Pair<>(feedMap, PlaylistCatalog.getInstance().getRules(playlistId));
         })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())

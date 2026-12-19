@@ -34,7 +34,7 @@ import de.danoeh.antennapod.net.sync.wearinterface.CastlistWearSync;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.DBWriter;
 import de.danoeh.antennapod.storage.database.FeedSkipForward;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.storage.preferences.WatchSyncPreferences;
@@ -135,7 +135,7 @@ final class CastlistWatchSync {
         int perPlaylist = WatchSyncPreferences.getEpisodesPerPlaylist(context);
         long budget = manifest.limitBytes;
         Set<Long> chosen = new HashSet<>();
-        for (Playlist playlist : PlaylistReader.getPlaylists()) {
+        for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
             if (!playlist.isSyncToWatch()) {
                 continue;
             }
@@ -144,7 +144,7 @@ final class CastlistWatchSync {
             entry.name = playlist.getName();
             entry.kind = playlist.isManual() ? CastlistWearPlaylists.KIND_MANUAL : CastlistWearPlaylists.KIND_SMART;
             int considered = 0;
-            for (FeedItem item : PlaylistReader.getEpisodes(playlist.getId())) {
+            for (FeedItem item : PlaylistCatalog.getInstance().getEpisodes(playlist.getId())) {
                 if (considered >= perPlaylist) {
                     break;
                 }

@@ -30,7 +30,7 @@ import java.util.Set;
 
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.model.playlist.Playlist;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
 import de.danoeh.antennapod.ui.common.ThemeSwitcher;
 import de.danoeh.antennapod.ui.widget.PlaylistWidget;
@@ -117,7 +117,7 @@ public class PlaylistWidgetConfigActivity extends AppCompatActivity {
         touchHelper.attachToRecyclerView(list);
 
         disposable = Single.fromCallable(() -> {
-            List<Playlist> all = PlaylistReader.getPlaylists();
+            List<Playlist> all = PlaylistCatalog.getInstance().getPlaylists();
             List<Long> ids = PlaylistWidget.getPlaylistIds(this, appWidgetId);
             if (ids.isEmpty() && !configured) {
                 for (int i = 0; i < Math.min(PlaylistWidget.MAX_PLAYLISTS, all.size()); i++) {
