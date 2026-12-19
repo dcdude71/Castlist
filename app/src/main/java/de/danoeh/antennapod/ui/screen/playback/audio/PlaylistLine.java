@@ -17,7 +17,7 @@ import de.danoeh.antennapod.databinding.CoverFragmentBinding;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.storage.database.PlaylistPlayback;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.ui.common.PlaylistTime;
 import de.danoeh.antennapod.ui.common.ThemeUtils;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -39,13 +39,13 @@ final class PlaylistLine {
             return;
         }
         Maybe.<String>create(emitter -> {
-            Playlist playlist = PlaylistReader.getPlaylist(playlistId);
+            Playlist playlist = PlaylistCatalog.getInstance().getPlaylist(playlistId);
             if (playlist == null) {
                 emitter.onComplete();
                 return;
             }
             List<FeedItem> episodes = PlaylistPlayback.getRemainingEpisodes(context);
-            long timeLeft = PlaylistReader.getTimeLeftMillis(episodes);
+            long timeLeft = PlaylistCatalog.getInstance().getTimeLeftMillis(episodes);
             emitter.onSuccess(timeLeft > 0 ? context.getString(R.string.playlist_summary, playlist.getName(),
                     context.getString(R.string.playlist_time_left,
                             PlaylistTime.format(context, timeLeft))) : playlist.getName());

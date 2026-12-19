@@ -8,16 +8,15 @@ import androidx.annotation.NonNull;
 import com.google.android.gms.wearable.Wearable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.net.sync.wearinterface.CastlistWearPlaylists;
 import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
 import de.danoeh.antennapod.storage.database.PlaylistPlayback;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
+import de.danoeh.antennapod.storage.database.PlaylistSummary;
 
 final class CastlistWearHandler {
     private static final String TAG = "CastlistWearHandler";
@@ -46,20 +45,18 @@ final class CastlistWearHandler {
     @NonNull
     private static List<CastlistWearPlaylists.Entry> listPlaylists(@NonNull Context context) {
         List<CastlistWearPlaylists.Entry> entries = new ArrayList<>();
-        Map<Long, FeedItem> all = new HashMap<>();
-        for (Playlist playlist : PlaylistReader.getPlaylists()) {
-            List<FeedItem> episodes = PlaylistReader.getEpisodes(playlist.getId());
-            for (FeedItem item : episodes) {
-                all.put(item.getId(), item);
-            }
+        PlaylistCatalog catalog = PlaylistCatalog.getInstance();
+        for (Playlist playlist : catalog.getPlaylists()) {
+            PlaylistSummary summary = catalog.getSummary(playlist.getId());
             entries.add(new CastlistWearPlaylists.Entry(playlist.getId(), playlist.getName(),
                     playlist.isManual() ? CastlistWearPlaylists.KIND_MANUAL : CastlistWearPlaylists.KIND_SMART,
-                    episodes.size(), PlaylistReader.getTimeLeftMillis(episodes)));
+                    summary.getEpisodeCount(), summary.getTimeLeftMillis()));
         }
         if (!entries.isEmpty()) {
+            PlaylistSummary all = catalog.getSummary(CastlistWearPlaylists.ALL_PLAYLISTS);
             entries.add(0, new CastlistWearPlaylists.Entry(CastlistWearPlaylists.ALL_PLAYLISTS,
-                    context.getString(R.string.playlists_all), CastlistWearPlaylists.KIND_ALL, all.size(),
-                    PlaylistReader.getTimeLeftMillis(new ArrayList<>(all.values()))));
+                    context.getString(R.string.playlists_all), CastlistWearPlaylists.KIND_ALL,
+                    all.getEpisodeCount(), all.getTimeLeftMillis()));
         }
         return entries;
     }
@@ -68,8 +65,8 @@ final class CastlistWearHandler {
         long target = requestedId;
         FeedItem first = null;
         if (requestedId == CastlistWearPlaylists.ALL_PLAYLISTS) {
-            for (Playlist playlist : PlaylistReader.getPlaylists()) {
-                List<FeedItem> episodes = PlaylistReader.getEpisodes(playlist.getId());
+            for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
+                List<FeedItem> episodes = PlaylistCatalog.getInstance().getEpisodes(playlist.getId());
                 if (!episodes.isEmpty() && episodes.get(0).getMedia() != null) {
                     target = playlist.getId();
                     first = episodes.get(0);
@@ -77,7 +74,7 @@ final class CastlistWearHandler {
                 }
             }
         } else {
-            List<FeedItem> episodes = PlaylistReader.getEpisodes(requestedId);
+            List<FeedItem> episodes = PlaylistCatalog.getInstance().getEpisodes(requestedId);
             if (!episodes.isEmpty() && episodes.get(0).getMedia() != null) {
                 first = episodes.get(0);
             }
