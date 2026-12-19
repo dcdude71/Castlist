@@ -28,11 +28,11 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.playback.base.PlayerStatus;
 import de.danoeh.antennapod.storage.database.PlaylistPlayback;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
+import de.danoeh.antennapod.storage.database.PlaylistSummary;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.ui.appstartintent.MainActivityStarter;
 import de.danoeh.antennapod.ui.appstartintent.MediaButtonStarter;
@@ -136,7 +136,7 @@ public class PlaylistWidget extends AppWidgetProvider {
         if (widgetIds == null || widgetIds.length == 0) {
             return;
         }
-        List<Playlist> playlists = PlaylistReader.getPlaylists();
+        List<Playlist> playlists = PlaylistCatalog.getInstance().getPlaylists();
         Map<Long, Playlist> byId = new HashMap<>();
         for (Playlist playlist : playlists) {
             byId.put(playlist.getId(), playlist);
@@ -283,17 +283,8 @@ public class PlaylistWidget extends AppWidgetProvider {
 
     @NonNull
     private static long[] countEpisodes(long playlistId) {
-        if (playlistId != PlaylistPlayStarter.ALL_PLAYLISTS) {
-            List<FeedItem> episodes = PlaylistReader.getEpisodes(playlistId);
-            return new long[] {episodes.size(), PlaylistReader.getTimeLeftMillis(episodes)};
-        }
-        Map<Long, FeedItem> unique = new HashMap<>();
-        for (Playlist playlist : PlaylistReader.getPlaylists()) {
-            for (FeedItem item : PlaylistReader.getEpisodes(playlist.getId())) {
-                unique.put(item.getId(), item);
-            }
-        }
-        return new long[] {unique.size(), PlaylistReader.getTimeLeftMillis(new ArrayList<>(unique.values()))};
+        PlaylistSummary summary = PlaylistCatalog.getInstance().getSummary(playlistId);
+        return new long[] {summary.getEpisodeCount(), summary.getTimeLeftMillis()};
     }
 
     @NonNull
