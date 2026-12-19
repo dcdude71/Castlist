@@ -77,7 +77,8 @@ import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.FeedSkipForward;
 import de.danoeh.antennapod.storage.database.PlaylistPlayback;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
+import de.danoeh.antennapod.storage.database.PlaylistSummary;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.ui.appstartintent.MainActivityStarter;
@@ -388,7 +389,7 @@ public class CarPlayerActivity extends AppCompatActivity {
         }
         long playlistId = PlaylistPlayback.getActivePlaylist(context);
         if (playlistId != PlaylistPlayback.NO_PLAYLIST) {
-            Playlist playlist = PlaylistReader.getPlaylist(playlistId);
+            Playlist playlist = PlaylistCatalog.getInstance().getPlaylist(playlistId);
             int left = PlaylistPlayback.getRemainingEpisodes(context).size();
             return withCount(context, playlist != null ? playlist.getName() : "", left);
         }
@@ -650,27 +651,23 @@ public class CarPlayerActivity extends AppCompatActivity {
     @NonNull
     private static List<Tile> loadPlaylistTiles(@NonNull Context context) {
         long active = PlaylistPlayback.getActivePlaylist(context);
+        PlaylistCatalog catalog = PlaylistCatalog.getInstance();
         List<Tile> result = new ArrayList<>();
         for (long id : CarPins.getPlaylists(context)) {
             Tile tile = new Tile();
             tile.id = id;
-            List<FeedItem> episodes = new ArrayList<>();
             if (id == PlaylistPlayStarter.ALL_PLAYLISTS) {
                 tile.name = context.getString(R.string.playlists_all);
-                for (Playlist playlist : PlaylistReader.getPlaylists()) {
-                    episodes.addAll(PlaylistReader.getEpisodes(playlist.getId()));
-                }
             } else {
-                Playlist playlist = PlaylistReader.getPlaylist(id);
+                Playlist playlist = catalog.getPlaylist(id);
                 if (playlist == null) {
                     continue;
                 }
                 tile.name = playlist.getName();
                 tile.manual = playlist.isManual();
                 tile.playing = id == active;
-                episodes = PlaylistReader.getEpisodes(id);
             }
-            tile.sub = describeEpisodes(context, episodes);
+            tile.sub = describeEpisodes(context, catalog.getSummary(id));
             result.add(tile);
         }
         return result;
@@ -695,7 +692,7 @@ public class CarPlayerActivity extends AppCompatActivity {
             tile.name = feed.getTitle();
             tile.image = feed.getImageUrl();
             tile.playing = id == active;
-            int left = PlaylistReader.getPodcastEpisodes(id, Collections.emptySet()).size();
+            int left = PlaylistCatalog.getInstance().getPodcastEpisodes(id, Collections.emptySet()).size();
             tile.sub = context.getResources().getQuantityString(R.plurals.car_episodes_left, left, left);
             result.add(tile);
         }
@@ -703,10 +700,10 @@ public class CarPlayerActivity extends AppCompatActivity {
     }
 
     @NonNull
-    private static String describeEpisodes(@NonNull Context context, @NonNull List<FeedItem> episodes) {
+    private static String describeEpisodes(@NonNull Context context, @NonNull PlaylistSummary summary) {
         String count = context.getResources().getQuantityString(R.plurals.car_episodes_left,
-                episodes.size(), episodes.size());
-        long millis = PlaylistReader.getTimeLeftMillis(episodes);
+                summary.getEpisodeCount(), summary.getEpisodeCount());
+        long millis = summary.getTimeLeftMillis();
         return millis > 0 ? context.getString(R.string.car_source, count, PlaylistTime.format(context, millis))
                 : count;
     }
@@ -790,7 +787,7 @@ public class CarPlayerActivity extends AppCompatActivity {
         Context context = getApplicationContext();
         long current = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
         disposables.add(Maybe.fromCallable(() -> {
-            List<FeedItem> episodes = PlaylistReader.getPodcastEpisodes(tile.id, Collections.emptySet());
+            List<FeedItem> episodes = PlaylistCatalog.getInstance().getPodcastEpisodes(tile.id, Collections.emptySet());
             FeedItem first = null;
             for (FeedItem episode : episodes) {
                 if (episode.getMedia() == null) {

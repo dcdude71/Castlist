@@ -22,7 +22,7 @@ import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.playback.service.PlaybackServiceInterface;
 import de.danoeh.antennapod.storage.database.PlaylistPlayback;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -52,8 +52,8 @@ public class PlaylistPlayActivity extends Activity {
         final long[] target = {requestedId};
         disposable = Single.fromCallable(() -> {
             if (requestedId == PlaylistPlayStarter.ALL_PLAYLISTS) {
-                for (Playlist playlist : PlaylistReader.getPlaylists()) {
-                    List<FeedItem> episodes = PlaylistReader.getEpisodes(playlist.getId());
+                for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
+                    List<FeedItem> episodes = PlaylistCatalog.getInstance().getEpisodes(playlist.getId());
                     if (!episodes.isEmpty() && episodes.get(0).getMedia() != null) {
                         target[0] = playlist.getId();
                         first[0] = episodes.get(0);
@@ -63,10 +63,10 @@ public class PlaylistPlayActivity extends Activity {
                 return EMPTY_ALL;
             }
             long playlistId = requestedId;
-            if (PlaylistReader.getPlaylist(playlistId) == null) {
+            if (PlaylistCatalog.getInstance().getPlaylist(playlistId) == null) {
                 return MISSING;
             }
-            List<FeedItem> episodes = PlaylistReader.getEpisodes(playlistId);
+            List<FeedItem> episodes = PlaylistCatalog.getInstance().getEpisodes(playlistId);
             if (episodes.isEmpty() || episodes.get(0).getMedia() == null) {
                 return EMPTY;
             }

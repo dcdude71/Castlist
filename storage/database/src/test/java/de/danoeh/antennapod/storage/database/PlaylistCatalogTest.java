@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 import de.danoeh.antennapod.event.FeedEvent;
 import de.danoeh.antennapod.event.FeedItemEvent;
@@ -29,6 +30,8 @@ import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 
 @RunWith(RobolectricTestRunner.class)
 public class PlaylistCatalogTest {
@@ -212,6 +215,64 @@ public class PlaylistCatalogTest {
         adapter.open();
         adapter.setFeedMediaPlaybackInformation(media);
         adapter.close();
+    }
+
+    @Test
+    public void editingAReturnedPlaylistDoesNotChangeTheCatalog() throws Exception {
+        long playlistId = PlaylistWriter.createPlaylist(new Playlist("Morning")).get();
+
+        catalog.getPlaylist(playlistId).setName("Unsaved");
+        catalog.getPlaylists().get(0).setAutoDownload(true);
+
+        assertEquals("Morning", catalog.getPlaylist(playlistId).getName());
+        assertFalse(catalog.getPlaylist(playlistId).isAutoDownload());
+    }
+
+    @Test
+    public void findsAPlaylistById() throws Exception {
+        long playlistId = PlaylistWriter.createPlaylist(new Playlist("Morning")).get();
+
+        assertEquals("Morning", catalog.getPlaylist(playlistId).getName());
+        assertNull(catalog.getPlaylist(playlistId + 100));
+    }
+
+    @Test
+    public void skippedEpisodesAreReplacedLikeTheReaderDoes() throws Exception {
+        Feed feed = createFeed(4);
+        long playlistId = smartPlaylist(feed, 2);
+        Set<Long> skipped = Set.of(itemId(feed, 0));
+
+        assertEquals(List.of(itemId(feed, 1), itemId(feed, 2)), ids(catalog.getEpisodes(playlistId, skipped)));
+        assertEquals(ids(PlaylistReader.getEpisodes(playlistId, skipped)), ids(catalog.getEpisodes(playlistId, skipped)));
+        assertEquals(List.of(itemId(feed, 0), itemId(feed, 1)), ids(catalog.getEpisodes(playlistId)));
+    }
+
+    @Test
+    public void podcastEpisodesMatchTheReaderAndAreReused() throws Exception {
+        Feed feed = createFeed(3);
+        Set<Long> skipped = Set.of(itemId(feed, 1));
+
+        assertEquals(ids(PlaylistReader.getPodcastEpisodes(feed.getId(), skipped)),
+                ids(catalog.getPodcastEpisodes(feed.getId(), skipped)));
+        assertEquals(3, catalog.getPodcastEpisodes(feed.getId(), Collections.emptySet()).size());
+
+        markPlayedWithoutEvent(feed.getItems().get(0));
+        assertEquals(3, catalog.getPodcastEpisodes(feed.getId(), Collections.emptySet()).size());
+
+        EventBus.getDefault().post(new FeedItemEvent(List.of(feed.getItems().get(0)), true));
+        assertEquals(2, catalog.getPodcastEpisodes(feed.getId(), Collections.emptySet()).size());
+    }
+
+    @Test
+    public void manualEpisodesIncludePlayedOnesInOrder() throws Exception {
+        Feed feed = createFeed(3);
+        long playlistId = PlaylistWriter.createPlaylist(manual("Manual")).get();
+        PlaylistWriter.addEpisodes(playlistId, List.of(feed.getItems().get(2), feed.getItems().get(0))).get();
+        markPlayedWithoutEvent(feed.getItems().get(2));
+        EventBus.getDefault().post(new FeedItemEvent(List.of(feed.getItems().get(2)), true));
+
+        assertEquals(List.of(itemId(feed, 2), itemId(feed, 0)), ids(catalog.getManualEpisodes(playlistId)));
+        assertEquals(List.of(itemId(feed, 0)), ids(catalog.getEpisodes(playlistId)));
     }
 
     private long smartPlaylist(Feed feed, int episodeCount) throws Exception {
