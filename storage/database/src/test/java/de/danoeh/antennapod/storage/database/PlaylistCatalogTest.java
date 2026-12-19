@@ -30,6 +30,7 @@ import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 
 @RunWith(RobolectricTestRunner.class)
@@ -214,6 +215,17 @@ public class PlaylistCatalogTest {
         adapter.open();
         adapter.setFeedMediaPlaybackInformation(media);
         adapter.close();
+    }
+
+    @Test
+    public void editingAReturnedPlaylistDoesNotChangeTheCatalog() throws Exception {
+        long playlistId = PlaylistWriter.createPlaylist(new Playlist("Morning")).get();
+
+        catalog.getPlaylist(playlistId).setName("Unsaved");
+        catalog.getPlaylists().get(0).setAutoDownload(true);
+
+        assertEquals("Morning", catalog.getPlaylist(playlistId).getName());
+        assertFalse(catalog.getPlaylist(playlistId).isAutoDownload());
     }
 
     @Test
