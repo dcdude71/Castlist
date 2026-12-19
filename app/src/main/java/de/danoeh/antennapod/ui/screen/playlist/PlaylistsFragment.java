@@ -39,9 +39,9 @@ import de.danoeh.antennapod.event.MessageEvent;
 import de.danoeh.antennapod.event.PlaylistEvent;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
-import de.danoeh.antennapod.model.playlist.PlaylistRule;
 import de.danoeh.antennapod.storage.database.PlaylistPlayback;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
+import de.danoeh.antennapod.storage.database.PlaylistSummary;
 import de.danoeh.antennapod.storage.database.PlaylistWriter;
 import de.danoeh.antennapod.ui.common.EmptyViewHandler;
 import de.danoeh.antennapod.ui.common.PlaylistTime;
@@ -209,8 +209,9 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
             playDisposable.dispose();
         }
         playDisposable = Observable.fromCallable(() -> {
-            for (Playlist playlist : PlaylistReader.getPlaylists()) {
-                List<FeedItem> episodes = PlaylistReader.getEpisodes(playlist.getId());
+            PlaylistCatalog catalog = PlaylistCatalog.getInstance();
+            for (Playlist playlist : catalog.getPlaylists()) {
+                List<FeedItem> episodes = catalog.getEpisodes(playlist.getId());
                 if (!episodes.isEmpty() && episodes.get(0).getMedia() != null) {
                     return new Pair<>(playlist.getId(), episodes.get(0));
                 }
@@ -252,28 +253,21 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
             disposable.dispose();
         }
         disposable = Observable.fromCallable(() -> {
-            List<PlaylistSummary> result = new ArrayList<>();
+            PlaylistCatalog catalog = PlaylistCatalog.getInstance();
+            List<PlaylistRow> result = new ArrayList<>();
             Set<Long> ruleFeedIds = new HashSet<>();
-            for (Playlist playlist : PlaylistReader.getPlaylists()) {
-                List<PlaylistRule> rules = PlaylistReader.getRules(playlist.getId());
-                for (PlaylistRule rule : rules) {
-                    ruleFeedIds.add(rule.getFeedId());
-                }
-                List<FeedItem> episodes = PlaylistReader.getEpisodes(playlist.getId());
-                if (playlist.isManual()) {
-                    for (FeedItem episode : episodes) {
-                        ruleFeedIds.add(episode.getFeedId());
-                    }
-                }
-                result.add(new PlaylistSummary(playlist, rules.size(), episodes.size(),
-                        PlaylistReader.getTimeLeftMillis(episodes)));
+            for (Playlist playlist : catalog.getPlaylists()) {
+                PlaylistSummary summary = catalog.getSummary(playlist.getId());
+                ruleFeedIds.addAll(summary.getFeedIds());
+                result.add(new PlaylistRow(playlist, summary.getPodcastCount(), summary.getEpisodeCount(),
+                        summary.getTimeLeftMillis()));
             }
             return new Pair<>(result, ruleFeedIds);
         })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(loaded -> {
-                    List<PlaylistSummary> result = loaded.first;
+                    List<PlaylistRow> result = loaded.first;
                     feedIds = loaded.second;
                     adapter.setItems(result);
                     emptyView.updateVisibility();
@@ -283,9 +277,9 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
                 }, error -> Log.e(TAG, Log.getStackTraceString(error)));
     }
 
-    private void selectExistingPlaylist(List<PlaylistSummary> playlists) {
+    private void selectExistingPlaylist(List<PlaylistRow> playlists) {
         long firstId = PlaylistPanes.NO_PLAYLIST;
-        for (PlaylistSummary item : playlists) {
+        for (PlaylistRow item : playlists) {
             if (item.playlist.getId() == selectedId) {
                 showDetail(selectedId);
                 return;
@@ -299,13 +293,13 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
         adapter.notifyDataSetChanged();
     }
 
-    private static class PlaylistSummary {
+    private static class PlaylistRow {
         final Playlist playlist;
         final int podcasts;
         final int episodes;
         final long timeLeftMillis;
 
-        PlaylistSummary(Playlist playlist, int podcasts, int episodes, long timeLeftMillis) {
+        PlaylistRow(Playlist playlist, int podcasts, int episodes, long timeLeftMillis) {
             this.playlist = playlist;
             this.podcasts = podcasts;
             this.episodes = episodes;
@@ -313,9 +307,9 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
         }
     }
 
-    private class PlaylistAdapter extends ReorderableListAdapter<PlaylistSummary> {
+    private class PlaylistAdapter extends ReorderableListAdapter<PlaylistRow> {
         @Override
-        void bind(@NonNull ViewHolder holder, @NonNull PlaylistSummary item) {
+        void bind(@NonNull ViewHolder holder, @NonNull PlaylistRow item) {
             PlaylistKindUi.bindTile(holder.image, item.playlist.isManual());
             holder.title.setText(item.playlist.getName());
             String summary = getResources().getQuantityString(R.plurals.playlist_num_episodes,
@@ -336,7 +330,7 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
         }
 
         @Override
-        void onItemClick(@NonNull PlaylistSummary item) {
+        void onItemClick(@NonNull PlaylistRow item) {
             select(item.playlist.getId());
             if (wide) {
                 showDetail(selectedId);
@@ -348,9 +342,9 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
         }
 
         @Override
-        void onOrderChanged(@NonNull List<PlaylistSummary> newOrder) {
+        void onOrderChanged(@NonNull List<PlaylistRow> newOrder) {
             List<Playlist> playlists = new ArrayList<>();
-            for (PlaylistSummary item : newOrder) {
+            for (PlaylistRow item : newOrder) {
                 playlists.add(item.playlist);
             }
             PlaylistWriter.setPlaylistOrder(playlists);
