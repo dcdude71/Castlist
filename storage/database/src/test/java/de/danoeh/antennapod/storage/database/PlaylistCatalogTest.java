@@ -191,6 +191,29 @@ public class PlaylistCatalogTest {
         assertEquals(16 * MINUTE, catalog.getSummary(playlistId).getTimeLeftMillis());
     }
 
+    @Test
+    public void timeLeftKeepsThePositionOfAnEpisodeLeftForAnother() throws Exception {
+        Feed feed = createFeed(2);
+        long playlistId = smartPlaylist(feed, PlaylistRule.ALL_EPISODES);
+        FeedMedia first = feed.getItems().get(0).getMedia();
+        PlaybackPreferences.writeMediaPlaying(first);
+        assertEquals(20 * MINUTE, catalog.getSummary(playlistId).getTimeLeftMillis());
+
+        savePositionWithoutEvent(first, 4 * MINUTE);
+        PlaybackPreferences.writeMediaPlaying(feed.getItems().get(1).getMedia());
+
+        assertEquals(16 * MINUTE, catalog.getSummary(playlistId).getTimeLeftMillis());
+    }
+
+    private void savePositionWithoutEvent(FeedMedia media, long position) {
+        media.setPosition((int) position);
+        media.setLastPlayedTimeHistory(new Date());
+        PodDBAdapter adapter = PodDBAdapter.getInstance();
+        adapter.open();
+        adapter.setFeedMediaPlaybackInformation(media);
+        adapter.close();
+    }
+
     private long smartPlaylist(Feed feed, int episodeCount) throws Exception {
         long playlistId = PlaylistWriter.createPlaylist(new Playlist("Smart " + System.nanoTime())).get();
         PlaylistRule rule = new PlaylistRule(playlistId, feed.getId());
