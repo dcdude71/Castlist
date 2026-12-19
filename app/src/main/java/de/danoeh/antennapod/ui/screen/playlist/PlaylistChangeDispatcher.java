@@ -5,9 +5,12 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
+import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistSummary;
@@ -37,7 +40,7 @@ public class PlaylistChangeDispatcher {
     public synchronized void check() {
         PlaylistCatalog catalog = PlaylistCatalog.getInstance();
         List<Playlist> playlists = catalog.getPlaylists();
-        StringBuilder names = new StringBuilder();
+        StringBuilder names = new StringBuilder(Locale.getDefault().toString()).append('\n');
         for (Playlist playlist : playlists) {
             names.append(playlist.getId()).append(':').append(playlist.getName()).append('\n');
         }
@@ -46,10 +49,12 @@ public class PlaylistChangeDispatcher {
         if (listener.wantsSummaries()) {
             StringBuilder summaries = new StringBuilder();
             for (Playlist playlist : playlists) {
-                append(summaries, playlist.getId(), catalog.getSummary(playlist.getId()));
+                append(summaries, playlist.getId(), catalog.getSummary(playlist.getId()),
+                        catalog.getEpisodes(playlist.getId()));
             }
             append(summaries, PlaylistPlayStarter.ALL_PLAYLISTS,
-                    catalog.getSummary(PlaylistPlayStarter.ALL_PLAYLISTS));
+                    catalog.getSummary(PlaylistPlayStarter.ALL_PLAYLISTS),
+                    catalog.getEpisodes(PlaylistPlayStarter.ALL_PLAYLISTS));
             summariesKey = summaries.toString();
         }
         boolean playlistsChanged = !playlistsKey.equals(prefs.getString(PREF_PLAYLISTS, null));
@@ -65,9 +70,14 @@ public class PlaylistChangeDispatcher {
         }
     }
 
-    private static void append(@NonNull StringBuilder builder, long id, @NonNull PlaylistSummary summary) {
+    private static void append(@NonNull StringBuilder builder, long id, @NonNull PlaylistSummary summary,
+                               @NonNull List<FeedItem> episodes) {
+        List<Long> episodeIds = new ArrayList<>();
+        for (FeedItem episode : episodes) {
+            episodeIds.add(episode.getId());
+        }
         builder.append(id).append(':').append(summary.getEpisodeCount()).append(':')
                 .append(summary.getPodcastCount()).append(':').append(summary.getTimeLeftMillis() / 60_000)
-                .append('\n');
+                .append(':').append(episodeIds.hashCode()).append('\n');
     }
 }

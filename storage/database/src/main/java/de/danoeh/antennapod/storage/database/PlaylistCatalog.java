@@ -57,6 +57,21 @@ public final class PlaylistCatalog {
 
     @NonNull
     public List<Playlist> getPlaylists() {
+        List<Playlist> copies = new ArrayList<>();
+        for (Playlist playlist : cachedPlaylists()) {
+            copies.add(copy(playlist));
+        }
+        return copies;
+    }
+
+    @Nullable
+    public Playlist getPlaylist(long playlistId) {
+        Playlist playlist = findPlaylist(playlistId);
+        return playlist != null ? copy(playlist) : null;
+    }
+
+    @NonNull
+    private List<Playlist> cachedPlaylists() {
         long seen;
         synchronized (lock) {
             if (playlists != null) {
@@ -74,13 +89,24 @@ public final class PlaylistCatalog {
     }
 
     @Nullable
-    public Playlist getPlaylist(long playlistId) {
-        for (Playlist playlist : getPlaylists()) {
+    private Playlist findPlaylist(long playlistId) {
+        for (Playlist playlist : cachedPlaylists()) {
             if (playlist.getId() == playlistId) {
                 return playlist;
             }
         }
         return null;
+    }
+
+    @NonNull
+    private static Playlist copy(@NonNull Playlist playlist) {
+        Playlist copy = new Playlist(playlist.getId(), playlist.getName(), playlist.isAutoDownload(),
+                playlist.isShowInAndroidAuto(), playlist.getPosition());
+        copy.setDownloadedOnly(playlist.isDownloadedOnly());
+        copy.setManual(playlist.isManual());
+        copy.setKeepPlayed(playlist.isKeepPlayed());
+        copy.setSyncToWatch(playlist.isSyncToWatch());
+        return copy;
     }
 
     @NonNull
@@ -198,7 +224,7 @@ public final class PlaylistCatalog {
         if (key.kind == PLAYLIST && key.id == PlaylistPlayStarter.ALL_PLAYLISTS) {
             return computeAll(playingMediaId);
         }
-        Playlist playlist = getPlaylist(key.id);
+        Playlist playlist = findPlaylist(key.id);
         if (playlist == null) {
             return new Entry(0, new ArrayList<>(), new HashSet<>(), playingMediaId);
         }
@@ -223,7 +249,7 @@ public final class PlaylistCatalog {
         Map<Long, FeedItem> unique = new LinkedHashMap<>();
         Set<Long> feedIds = new HashSet<>();
         Set<Long> ruleFeedIds = new HashSet<>();
-        for (Playlist playlist : getPlaylists()) {
+        for (Playlist playlist : cachedPlaylists()) {
             Entry entry = entry(new Key(PLAYLIST, playlist.getId(), Collections.emptySet()));
             for (FeedItem episode : entry.episodes) {
                 unique.put(episode.getId(), episode);

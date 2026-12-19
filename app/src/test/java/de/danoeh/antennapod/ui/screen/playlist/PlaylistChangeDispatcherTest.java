@@ -119,6 +119,21 @@ public class PlaylistChangeDispatcherTest {
         assertEquals(1, listener.summaryChanges);
     }
 
+    @Test
+    public void reorderedEpisodesRefreshSummaries() throws Exception {
+        Playlist manual = new Playlist("Manual");
+        manual.setManual(true);
+        long manualId = PlaylistWriter.createPlaylist(manual).get();
+        PlaylistWriter.addEpisodes(manualId, List.of(feed.getItems().get(0), feed.getItems().get(1))).get();
+        PlaylistChangeDispatcher dispatcher = started();
+
+        PlaylistWriter.setEpisodeOrder(manualId, List.of(feed.getItems().get(1), feed.getItems().get(0))).get();
+        dispatcher.check();
+
+        assertEquals(0, listener.playlistChanges);
+        assertEquals(1, listener.summaryChanges);
+    }
+
     private PlaylistChangeDispatcher started() {
         PlaylistChangeDispatcher dispatcher = new PlaylistChangeDispatcher(context, listener);
         dispatcher.check();
