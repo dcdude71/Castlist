@@ -28,6 +28,8 @@ public final class CastlistWearSync {
     public static final String STATE = PREFIX + "/state";
     public static final String REQUEST = PREFIX + "/request";
     public static final String UNCHANGED = PREFIX + "/unchanged";
+    public static final long NOT_A_REQUEST = -1;
+    public static final long WATCH_DID_NOT_SAY = -2;
     public static final String WANT_PREFIX = PREFIX + "/want/";
     public static final String FILE_PREFIX = PREFIX + "/file/";
     public static final String UNAVAILABLE_PREFIX = PREFIX + "/unavailable/";
@@ -47,6 +49,30 @@ public final class CastlistWearSync {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    @NonNull
+    public static String requestPath(long manifestCreatedAt) {
+        return REQUEST + "/" + manifestCreatedAt;
+    }
+
+    @Nullable
+    public static Long parseRequest(@NonNull String path) {
+        if (REQUEST.equals(path)) {
+            return WATCH_DID_NOT_SAY;
+        }
+        return parseId(path, REQUEST + "/");
+    }
+
+    public static boolean needsPublish(@NonNull String key, @Nullable String publishedKey, long publishedCreatedAt,
+                                       long watchCreatedAt) {
+        if (!key.equals(publishedKey)) {
+            return true;
+        }
+        if (watchCreatedAt == NOT_A_REQUEST) {
+            return false;
+        }
+        return watchCreatedAt != publishedCreatedAt;
     }
 
     public static final class Episode {
@@ -98,17 +124,16 @@ public final class CastlistWearSync {
 
         @NonNull
         public String contentKey() {
-            long created = createdAt;
-            createdAt = 0;
-            try {
-                return toJson();
-            } finally {
-                createdAt = created;
-            }
+            return toJson(false);
         }
 
         @NonNull
         public String toJson() {
+            return toJson(true);
+        }
+
+        @NonNull
+        private String toJson(boolean withCreatedAt) {
             JSONObject root = new JSONObject();
             try {
                 root.put("enabled", enabled);
@@ -116,7 +141,9 @@ public final class CastlistWearSync {
                 root.put("wifi", wifiDownload);
                 root.put("limit", limitBytes);
                 root.put("rewind", rewindSeconds);
-                root.put("created", createdAt);
+                if (withCreatedAt) {
+                    root.put("created", createdAt);
+                }
                 JSONArray lists = new JSONArray();
                 for (PlaylistEntry playlist : playlists) {
                     JSONObject object = new JSONObject();
