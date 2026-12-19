@@ -286,8 +286,8 @@ public class Media3PlaybackService extends MediaLibraryService {
                 updateChapterArtwork();
             }
         };
-        player.addListener(playerListener);
         transitionWatchdog = new TransitionWatchdog(this, player);
+        player.addListener(playerListener);
         mediaSession = new MediaLibraryService.MediaLibrarySession.Builder(this, player, sessionCallback)
                 .setSessionActivity(new MainActivityStarter(this).withOpenPlayer().getPendingIntent())
                 .build();

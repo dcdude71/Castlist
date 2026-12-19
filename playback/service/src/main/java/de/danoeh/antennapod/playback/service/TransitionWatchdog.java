@@ -10,6 +10,10 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.session.MediaSession;
 
+/**
+ * Sometimes the next episode is loaded but does not start, without an error: the player gives up audio focus
+ * and does not ask for it again until the user presses pause and play. Do the same here.
+ */
 final class TransitionWatchdog implements Player.Listener {
     private static final long CHECK_DELAY_MS = 5000;
     private static final long RETRY_DELAY_MS = 2000;
@@ -26,6 +30,8 @@ final class TransitionWatchdog implements Player.Listener {
     private boolean waitingForFocus = false;
     @Nullable
     private NextEpisodeWakeLock wakeLock = null;
+    @Nullable
+    private NextEpisodeWakeLock retryWakeLock = null;
 
     TransitionWatchdog(@NonNull Context context, @NonNull Player player) {
         this.context = context;
@@ -46,6 +52,7 @@ final class TransitionWatchdog implements Player.Listener {
         waitingForFocus = false;
         handler.removeCallbacksAndMessages(null);
         releaseWakeLock();
+        releaseRetryWakeLock();
     }
 
     void release() {
@@ -63,9 +70,10 @@ final class TransitionWatchdog implements Player.Listener {
             return false;
         }
         retries++;
-        NextEpisodeWakeLock retryWakeLock = NextEpisodeWakeLock.acquire(context);
+        releaseRetryWakeLock();
+        retryWakeLock = NextEpisodeWakeLock.acquire(context);
         handler.postDelayed(() -> {
-            retryWakeLock.release();
+            releaseRetryWakeLock();
             if (!active || player.getPlaybackState() != Player.STATE_IDLE) {
                 return;
             }
@@ -141,6 +149,7 @@ final class TransitionWatchdog implements Player.Listener {
             return;
         }
         if (player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
+            // Another app has audio focus for now (call, navigation), playback resumes when it is done
             PlaybackDiagnostics.log(context, "Next episode waiting for audio focus (" + state + ")");
             waitingForFocus = true;
             return;
@@ -156,6 +165,7 @@ final class TransitionWatchdog implements Player.Listener {
         if (player.getPlaybackState() == Player.STATE_IDLE) {
             player.prepare();
         }
+        // Toggling makes the player request audio focus again
         player.setPlayWhenReady(false);
         player.setPlayWhenReady(true);
         handler.postDelayed(check, CHECK_DELAY_MS);
@@ -165,6 +175,13 @@ final class TransitionWatchdog implements Player.Listener {
         if (wakeLock != null) {
             wakeLock.release();
             wakeLock = null;
+        }
+    }
+
+    private void releaseRetryWakeLock() {
+        if (retryWakeLock != null) {
+            retryWakeLock.release();
+            retryWakeLock = null;
         }
     }
 

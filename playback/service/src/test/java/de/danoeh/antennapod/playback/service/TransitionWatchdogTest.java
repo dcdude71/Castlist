@@ -142,6 +142,19 @@ public class TransitionWatchdogTest {
     }
 
     @Test
+    public void skipDuringARetryReleasesTheWakeLock() {
+        startingNextEpisode(Player.STATE_IDLE);
+        assertTrue(watchdog.handleError(error()));
+        assertTrue(wakeLockHeld());
+
+        watchdog.cancel();
+
+        assertFalse(wakeLockHeld());
+        advance(30);
+        assertEquals(0, player.prepares);
+    }
+
+    @Test
     public void errorOutsideASwitchIsNotHandled() {
         assertFalse(watchdog.handleError(error()));
     }
