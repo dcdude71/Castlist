@@ -53,3 +53,17 @@ When creating an issue, always follow one of the issue templates in `.github/ISS
 Apply the corresponding labels that are marked in the issue template yaml file.
 Always mention in the technical info box that the issue was AI generated.
 If you do not follow these, the issue gets closed automatically.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on the fork dcdude71/Castlist, never upstream AntennaPod/AntennaPod. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
