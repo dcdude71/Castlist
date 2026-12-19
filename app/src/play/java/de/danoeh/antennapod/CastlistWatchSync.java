@@ -48,6 +48,7 @@ final class CastlistWatchSync {
     private static final String PREF_SYNC_NOW_TOKEN = "watchSyncNowToken";
     private static final String PREF_APPLIED_UNTIL = "watchSyncAppliedUntil";
     private static final String PREF_PUBLISHED_KEY = "watchSyncPublishedManifest";
+    private static final String PREF_PUBLISHED_CREATED_AT = "watchSyncPublishedManifestCreatedAt";
     /** Used when the feed gives no size: 128 kbit/s. */
     private static final long ESTIMATED_BYTES_PER_SECOND = 16_000;
     private static final long TIMEOUT_SECONDS = 30;
@@ -61,9 +62,10 @@ final class CastlistWatchSync {
             return false;
         }
         Context appContext = context.getApplicationContext();
-        if (CastlistWearSync.REQUEST.equals(path)) {
+        Long watchManifestCreatedAt = CastlistWearSync.parseRequest(path);
+        if (watchManifestCreatedAt != null) {
             applyLatestState(appContext);
-            if (!publishManifest(appContext, false)) {
+            if (!publishManifest(appContext, false, watchManifestCreatedAt)) {
                 sendUnchanged(appContext, sourceNodeId);
             }
             return true;
@@ -75,7 +77,11 @@ final class CastlistWatchSync {
         return true;
     }
 
-    static boolean publishManifest(@NonNull Context context, boolean syncNow) {
+    static void publishManifest(@NonNull Context context, boolean syncNow) {
+        publishManifest(context, syncNow, CastlistWearSync.NOT_A_REQUEST);
+    }
+
+    private static boolean publishManifest(@NonNull Context context, boolean syncNow, long watchManifestCreatedAt) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         long token = prefs.getLong(PREF_SYNC_NOW_TOKEN, 0);
         if (syncNow) {
@@ -84,7 +90,8 @@ final class CastlistWatchSync {
         }
         CastlistWearSync.Manifest manifest = buildManifest(context, token);
         String key = manifest.contentKey();
-        if (key.equals(prefs.getString(PREF_PUBLISHED_KEY, null))) {
+        if (!CastlistWearSync.needsPublish(key, prefs.getString(PREF_PUBLISHED_KEY, null),
+                prefs.getLong(PREF_PUBLISHED_CREATED_AT, 0), watchManifestCreatedAt)) {
             Log.d(TAG, "Manifest unchanged, not publishing");
             return false;
         }
@@ -94,7 +101,8 @@ final class CastlistWatchSync {
         try {
             Tasks.await(Wearable.getDataClient(context).putDataItem(request.asPutDataRequest()),
                     TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            prefs.edit().putString(PREF_PUBLISHED_KEY, key).apply();
+            prefs.edit().putString(PREF_PUBLISHED_KEY, key)
+                    .putLong(PREF_PUBLISHED_CREATED_AT, manifest.createdAt).apply();
             Log.d(TAG, "Published manifest: " + manifest.episodes.size() + " episodes, enabled "
                     + manifest.enabled);
         } catch (Exception e) {

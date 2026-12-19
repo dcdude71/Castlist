@@ -65,7 +65,11 @@ class WatchSyncWorker(context: Context, params: WorkerParameters) : CoroutineWor
         if (phone != null) {
             val asked = System.currentTimeMillis()
             try {
-                Wearable.getMessageClient(context).sendMessage(phone, CastlistWearSync.REQUEST, null).await()
+                Wearable.getMessageClient(context).sendMessage(
+                    phone,
+                    CastlistWearSync.requestPath(WatchStore.snapshot.value.manifest.createdAt),
+                    null
+                ).await()
                 withTimeoutOrNull(30.seconds) {
                     combine(WatchStore.snapshot, manifestUnchangedAt) { snapshot, unchangedAt ->
                         snapshot.manifest.createdAt >= asked - 5_000 || unchangedAt >= asked
