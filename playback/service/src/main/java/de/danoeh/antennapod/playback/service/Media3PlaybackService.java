@@ -850,7 +850,7 @@ public class Media3PlaybackService extends MediaLibraryService {
                 + (fromPlaylist ? ", playlist mode" : ""));
         NextEpisodeWakeLock wakeLock = NextEpisodeWakeLock.acquire(this);
         queueLoaderDisposable = Maybe.fromCallable(() -> {
-            FeedItem nextItem = PlaylistPlayback.getNextItem(this, item, wasSkipped);
+            FeedItem nextItem = PlaylistPlayback.getNextItem(this, item, wasSkipped, ended);
             boolean hasNext = nextItem != null && nextItem.getMedia() != null;
             PlayableUtils.updateDatabaseAfterPlayback(this, media, startPosition, ended, wasSkipped, wasPlayed);
             if (hasNext) {
