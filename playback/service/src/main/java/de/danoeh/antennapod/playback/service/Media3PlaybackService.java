@@ -118,6 +118,7 @@ public class Media3PlaybackService extends MediaLibraryService {
     private static final long STALL_CHECK_DELAY_MS = 5000;
     private static final int MAX_STALL_NUDGES = 2;
     private int stallNudges = 0;
+    private boolean stallWaitingForFocus = false;
     @Nullable
     private NextEpisodeWakeLock stallWakeLock = null;
     private final Runnable stallCheck = this::checkStalledTransition;
@@ -396,6 +397,12 @@ public class Media3PlaybackService extends MediaLibraryService {
             if (autoAdvanceRetries >= 0) {
                 PlaybackDiagnostics.log(Media3PlaybackService.this,
                         "Suppression reason " + playbackSuppressionReason + " while starting next episode");
+                if (stallWaitingForFocus && playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
+                    stallWaitingForFocus = false;
+                    releaseStallWakeLock();
+                    stallWakeLock = NextEpisodeWakeLock.acquire(Media3PlaybackService.this);
+                    retryHandler.postDelayed(stallCheck, STALL_CHECK_DELAY_MS);
+                }
             }
             if (playbackSuppressionReason
                     == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) {
@@ -994,7 +1001,7 @@ public class Media3PlaybackService extends MediaLibraryService {
                 + (fromPlaylist ? ", playlist mode" : ""));
         NextEpisodeWakeLock wakeLock = NextEpisodeWakeLock.acquire(this);
         queueLoaderDisposable = Maybe.fromCallable(() -> {
-            FeedItem nextItem = PlaylistPlayback.getNextItem(this, item, wasSkipped);
+            FeedItem nextItem = PlaylistPlayback.getNextItem(this, item, wasSkipped, ended);
             boolean hasNext = nextItem != null && nextItem.getMedia() != null;
             updateDatabaseAfterPlayback(media, startPosition, ended, wasSkipped, hasNext);
             if (hasNext) {
@@ -1064,7 +1071,7 @@ public class Media3PlaybackService extends MediaLibraryService {
         if (player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
             // Another app has audio focus for now (call, navigation), playback resumes when it is done
             PlaybackDiagnostics.log(this, "Next episode waiting for audio focus (" + state + ")");
-            retryHandler.postDelayed(stallCheck, STALL_CHECK_DELAY_MS);
+            stallWaitingForFocus = true;
             return;
         }
         if (stallNudges >= MAX_STALL_NUDGES) {
@@ -1086,6 +1093,7 @@ public class Media3PlaybackService extends MediaLibraryService {
 
     private void cancelStallCheck() {
         retryHandler.removeCallbacks(stallCheck);
+        stallWaitingForFocus = false;
         releaseStallWakeLock();
     }
 

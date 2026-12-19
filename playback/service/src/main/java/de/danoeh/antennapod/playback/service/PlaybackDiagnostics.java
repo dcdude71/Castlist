@@ -5,6 +5,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -17,10 +18,12 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 
 final class PlaybackDiagnostics {
     private static final String TAG = "PlaybackDiagnostics";
+    static final String PREF_PLAYBACK_LOG = "prefPlaybackLog";
     private static final String FILE_NAME = "playback-log.txt";
     private static final long MAX_SIZE = 256 * 1024;
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
@@ -35,8 +38,21 @@ final class PlaybackDiagnostics {
     static void log(@NonNull Context context, @NonNull String message, @Nullable Throwable error) {
         Log.w(TAG, message, error);
         Context appContext = context.getApplicationContext();
+        if (!isEnabled(appContext)) {
+            return;
+        }
         String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(new Date());
         EXECUTOR.execute(() -> write(appContext, time + " " + message, error));
+    }
+
+    private static boolean isEnabled(@NonNull Context context) {
+        return context.getSharedPreferences(context.getPackageName() + "_preferences", Context.MODE_PRIVATE)
+                .getBoolean(PREF_PLAYBACK_LOG, false);
+    }
+
+    @VisibleForTesting
+    static void flush() throws ExecutionException, InterruptedException {
+        EXECUTOR.submit(() -> { }).get();
     }
 
     private static void write(@NonNull Context context, @NonNull String line, @Nullable Throwable error) {

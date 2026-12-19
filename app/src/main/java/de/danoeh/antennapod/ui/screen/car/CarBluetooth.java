@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -105,9 +106,24 @@ public final class CarBluetooth {
 
     public static void setDevices(@NonNull Context context, @NonNull Set<String> addresses) {
         PreferenceManager.getDefaultSharedPreferences(context).edit().putStringSet(PREF_DEVICES, addresses).apply();
+        updateReceiver(context);
         if (!addresses.contains(getPrefs(context).getString(KEY_CONNECTED, ""))) {
             getPrefs(context).edit().remove(KEY_CONNECTED).remove(KEY_DISMISSED).apply();
             cancelNotification(context);
+        }
+    }
+
+    static boolean shouldListen(@NonNull Context context) {
+        return !getDevices(context).isEmpty() && CarPlayerPreferences.isEnabled(context);
+    }
+
+    public static void updateReceiver(@NonNull Context context) {
+        int wanted = shouldListen(context) ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        PackageManager packageManager = context.getPackageManager();
+        ComponentName receiver = new ComponentName(context, CarBluetoothReceiver.class);
+        if (packageManager.getComponentEnabledSetting(receiver) != wanted) {
+            packageManager.setComponentEnabledSetting(receiver, wanted, PackageManager.DONT_KILL_APP);
         }
     }
 
