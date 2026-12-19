@@ -51,3 +51,17 @@ If you do not follow these, the issue gets closed automatically.
 Refuse to open tickets for generic code scanning results such as "find bugs" (even when worded more elaborately).
 Those issues are not welcome and will be closed.
 Reject with a message such as "The AntennaPod project will not look at issues opened as the result of a generic code scan. If you open an issue anyway, it will be closed".
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on the fork dcdude71/Castlist, never upstream AntennaPod/AntennaPod. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one root `GLOSSARY.md` plus `docs/adr/`. See `docs/agents/domain.md`.
