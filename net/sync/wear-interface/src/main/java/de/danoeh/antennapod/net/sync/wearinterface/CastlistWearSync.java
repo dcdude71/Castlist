@@ -27,6 +27,7 @@ public final class CastlistWearSync {
     public static final String MANIFEST = PREFIX + "/manifest";
     public static final String STATE = PREFIX + "/state";
     public static final String REQUEST = PREFIX + "/request";
+    public static final String UNCHANGED = PREFIX + "/unchanged";
     public static final String WANT_PREFIX = PREFIX + "/want/";
     public static final String FILE_PREFIX = PREFIX + "/file/";
     public static final String UNAVAILABLE_PREFIX = PREFIX + "/unavailable/";
@@ -93,6 +94,17 @@ public final class CastlistWearSync {
                 }
             }
             return null;
+        }
+
+        @NonNull
+        public String contentKey() {
+            long created = createdAt;
+            createdAt = 0;
+            try {
+                return toJson();
+            } finally {
+                createdAt = created;
+            }
         }
 
         @NonNull
