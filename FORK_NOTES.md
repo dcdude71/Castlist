@@ -149,3 +149,10 @@ From the architecture review of 2026-12-19 (issues #11–#16, PR #29; plan in Gi
 - #15 Stall check: while another app holds audio focus it waits for `onPlaybackSuppressionReasonChanged` (with a wake lock once focus is back) instead of reposting every 5 s. Not reproducible by hand (the window is ~0.2 s); test planned with the Transition watchdog (#23).
 - #16 Playback log is opt-in: `prefPlaybackLog` (Settings › Castlist features › Bug reports), off by default. First fork strings in `ui/i18n/.../values/strings_castlist.xml` (ADR-0001).
 - Device-tested on the Pixel and the Galaxy Watch Ultra (results on PR #29). Android Auto not checked.
+
+## Playlist catalog and Transition watchdog (v0.13.0, 2026-12-19)
+
+- `PlaylistCatalog` (storage/database) is the only reader of playlists: contents, summaries (episode count, podcast count, time left), podcast episodes, rules and the auto-download and cleanup lookups. It keeps results until a `PlaylistEvent`, `FeedItemEvent`, `FeedListUpdateEvent` or `FeedEvent`, and recomputes an entry when the playing episode changes. `PlaylistReader` is internal to it. Playlists it returns are copies, and lists are read-only: copy before editing.
+- Switching the episode filter style posts `PlaylistEvent(ALL_PLAYLISTS)` so the catalog drops its results.
+- `PlaylistChangeDispatcher` (app) compares the playlists (names, language) and their summaries (counts, time left, episode ids) with what was last shown, kept in prefs. Shortcuts are rebuilt only when the playlists changed; the widget and watch sync are told when anything changed. Changes are checked once per second at most, and summaries are not computed when there is no widget and watch sync is off.
+- `TransitionWatchdog` (playback/service) holds the stuck next-episode check, retries and their playback-log lines that used to live in `Media3PlaybackService`; the service keeps small hooks (start, cancel, error, stop/pause command log).
