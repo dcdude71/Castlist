@@ -124,9 +124,6 @@ public final class PlaylistPlayback {
         return false;
     }
 
-    /**
-     * @param ended true when the episode played to its end: AntennaPod then runs automatic download itself.
-     */
     @Nullable
     public static FeedItem getNextItem(@NonNull Context context, @NonNull FeedItem current, boolean skipped,
                                        boolean ended) {

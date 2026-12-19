@@ -23,7 +23,6 @@ import java.util.concurrent.Executors;
 
 final class PlaybackDiagnostics {
     private static final String TAG = "PlaybackDiagnostics";
-    /** Opt-in setting in Castlist settings; the log is only written while it is on. */
     static final String PREF_PLAYBACK_LOG = "prefPlaybackLog";
     private static final String FILE_NAME = "playback-log.txt";
     private static final long MAX_SIZE = 256 * 1024;
@@ -51,7 +50,6 @@ final class PlaybackDiagnostics {
                 .getBoolean(PREF_PLAYBACK_LOG, false);
     }
 
-    /** Waits until every line logged so far is written. */
     @VisibleForTesting
     static void flush() throws ExecutionException, InterruptedException {
         EXECUTOR.submit(() -> { }).get();
