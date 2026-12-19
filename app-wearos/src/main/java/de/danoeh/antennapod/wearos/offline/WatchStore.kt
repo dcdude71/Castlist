@@ -121,8 +121,11 @@ object WatchStore {
 
     @Synchronized
     private fun save(context: Context, snapshot: Snapshot) {
+        val manifestChanged = snapshot.manifest !== _snapshot.value.manifest
         _snapshot.value = snapshot
-        File(dir(context), "manifest.json").writeText(snapshot.manifest.toJson())
+        if (manifestChanged) {
+            File(dir(context), "manifest.json").writeText(snapshot.manifest.toJson())
+        }
         val json = JSONObject(toState(snapshot).toJson())
         json.put("handledSyncNow", snapshot.handledSyncNowToken)
         File(dir(context), "state.json").writeText(json.toString())

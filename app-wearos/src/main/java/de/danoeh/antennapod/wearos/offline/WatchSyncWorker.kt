@@ -38,6 +38,8 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
@@ -65,7 +67,9 @@ class WatchSyncWorker(context: Context, params: WorkerParameters) : CoroutineWor
             try {
                 Wearable.getMessageClient(context).sendMessage(phone, CastlistWearSync.REQUEST, null).await()
                 withTimeoutOrNull(30.seconds) {
-                    WatchStore.snapshot.first { it.manifest.createdAt >= asked - 5_000 }
+                    combine(WatchStore.snapshot, manifestUnchangedAt) { snapshot, unchangedAt ->
+                        snapshot.manifest.createdAt >= asked - 5_000 || unchangedAt >= asked
+                    }.first { it }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Phone did not answer", e)
@@ -268,6 +272,11 @@ class WatchSyncWorker(context: Context, params: WorkerParameters) : CoroutineWor
         private const val ONCE = "castlist_watch_sync_now"
 
         private val unavailable = ConcurrentHashMap<Long, CompletableDeferred<Boolean>>()
+        private val manifestUnchangedAt = MutableStateFlow(0L)
+
+        fun onManifestUnchanged() {
+            manifestUnchangedAt.value = System.currentTimeMillis()
+        }
 
         /** The phone has no file for this episode. */
         fun onUnavailable(id: Long) {

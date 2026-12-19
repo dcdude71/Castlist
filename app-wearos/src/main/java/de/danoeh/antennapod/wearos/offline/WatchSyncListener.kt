@@ -14,6 +14,9 @@ object WatchSyncListener {
             return false
         }
         CastlistWearSync.parseId(path, CastlistWearSync.UNAVAILABLE_PREFIX)?.let { WatchSyncWorker.onUnavailable(it) }
+        if (path == CastlistWearSync.UNCHANGED) {
+            WatchSyncWorker.onManifestUnchanged()
+        }
         return true
     }
 
