@@ -124,4 +124,12 @@
                 android:title="@string/pref_episode_filter_style_title"/>
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/pref_category_bug_reports">
+        <SwitchPreferenceCompat
+                android:key="prefPlaybackLog"
+                android:title="@string/pref_playback_log_title"
+                android:summary="@string/pref_playback_log_summary"
+                android:defaultValue="false" />
+    </PreferenceCategory>
+
 </PreferenceScreen>

@@ -40,6 +40,8 @@ Through [Obtainium](https://github.com/ImranR98/Obtainium) with `https://github.
 ### Where do I report a problem?
 Here, in the [issues](https://github.com/dcdude71/Castlist/issues). Please don't report Castlist problems to the AntennaPod team. Castlist is a personal project, so replies may take a while.
 
+For a playback problem (an episode not starting, playback stopping between episodes), first turn on **Settings → Castlist features → Bug reports → Record playback log**, use Castlist until it happens again, then attach the log to the issue. The file is `playback-log.txt` in `Android/data/io.github.dcdude71.castlist/files/`; recent Android versions hide this folder from most file managers, so copy it over USB from a computer. Turn the setting off again afterwards.
+
 ### Why doesn't Castlist appear in Android Auto?
 Android Auto only lists apps installed from the Play Store unless you allow others. Turn on **Unknown sources** in Android Auto's developer settings; the steps are in [Playlists → Android Auto](playlists.md#android-auto).
 
