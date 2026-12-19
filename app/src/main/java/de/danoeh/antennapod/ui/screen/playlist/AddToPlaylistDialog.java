@@ -21,7 +21,7 @@ import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.event.MessageEvent;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistWriter;
 import de.danoeh.antennapod.ui.common.ThemeUtils;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -41,13 +41,14 @@ public final class AddToPlaylistDialog {
         final List<FeedItem> episodes = new ArrayList<>(items);
         Single.fromCallable(() -> {
             List<Playlist> manual = new ArrayList<>();
-            for (Playlist playlist : PlaylistReader.getPlaylists()) {
+            for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
                 if (playlist.isManual()) {
                     manual.add(playlist);
                 }
             }
             Set<Long> containing = episodes.size() == 1
-                    ? PlaylistReader.getPlaylistIdsContaining(episodes.get(0).getId()) : Collections.emptySet();
+                    ? PlaylistCatalog.getInstance().getPlaylistIdsContaining(episodes.get(0).getId())
+                    : Collections.emptySet();
             return new Pair<>(manual, containing);
         })
                 .subscribeOn(Schedulers.io())

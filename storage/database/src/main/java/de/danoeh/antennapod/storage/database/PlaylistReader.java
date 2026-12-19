@@ -19,7 +19,7 @@ import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.model.playlist.PlaylistRule;
 import de.danoeh.antennapod.storage.database.mapper.FeedItemCursor;
 
-public final class PlaylistReader {
+final class PlaylistReader {
     private static final int MIN_PAGE_SIZE = 50;
     private static final int MAX_SCANNED_EPISODES = 2000;
     private static final int ID_CHUNK_SIZE = 500;

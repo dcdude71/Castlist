@@ -16,7 +16,7 @@ import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.playback.base.MediaItemAdapter;
 import de.danoeh.antennapod.playback.service.R;
 import de.danoeh.antennapod.storage.database.PlaylistPlayback;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 
 public final class PlaylistMediaLibrary {
     public static final String MEDIA_ID_PLAYLISTS = "playlists";
@@ -43,7 +43,7 @@ public final class PlaylistMediaLibrary {
         if (MEDIA_ID_PLAYLISTS.equals(mediaId)) {
             return createPlaylistsItem(context, getVisiblePlaylists().size());
         }
-        Playlist playlist = PlaylistReader.getPlaylist(parsePlaylistId(mediaId));
+        Playlist playlist = PlaylistCatalog.getInstance().getPlaylist(parsePlaylistId(mediaId));
         if (playlist == null) {
             throw new IllegalArgumentException("Playlist not found: " + mediaId);
         }
@@ -61,7 +61,8 @@ public final class PlaylistMediaLibrary {
             return builder.build();
         }
         long playlistId = parsePlaylistId(parentId);
-        for (MediaItem item : MediaItemAdapter.fromItemList(context, PlaylistReader.getEpisodes(playlistId))) {
+        for (MediaItem item : MediaItemAdapter.fromItemList(context,
+                PlaylistCatalog.getInstance().getEpisodes(playlistId))) {
             builder.add(item.buildUpon().setMediaId(toEpisodeMediaId(playlistId, item.mediaId)).build());
         }
         return builder.build();
@@ -108,7 +109,7 @@ public final class PlaylistMediaLibrary {
     @NonNull
     private static List<Playlist> getVisiblePlaylists() {
         List<Playlist> visible = new ArrayList<>();
-        for (Playlist playlist : PlaylistReader.getPlaylists()) {
+        for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
             if (playlist.isShowInAndroidAuto()) {
                 visible.add(playlist);
             }

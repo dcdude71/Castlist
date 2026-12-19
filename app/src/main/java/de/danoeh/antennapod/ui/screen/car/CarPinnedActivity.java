@@ -40,7 +40,7 @@ import de.danoeh.antennapod.model.feed.EpisodeCondition;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.storage.database.DBReader;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
 import de.danoeh.antennapod.ui.common.ThemeSwitcher;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -159,7 +159,7 @@ public class CarPinnedActivity extends AppCompatActivity {
             List<Entry> playlists = new ArrayList<>();
             playlists.add(new Entry(PlaylistPlayStarter.ALL_PLAYLISTS, getString(R.string.playlists_all),
                     false, false, null));
-            for (Playlist playlist : PlaylistReader.getPlaylists()) {
+            for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
                 playlists.add(new Entry(playlist.getId(), playlist.getName(), false, playlist.isManual(), null));
             }
             List<Entry> podcasts = new ArrayList<>();

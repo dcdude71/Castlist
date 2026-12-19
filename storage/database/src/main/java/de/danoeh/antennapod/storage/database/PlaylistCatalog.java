@@ -39,6 +39,8 @@ public final class PlaylistCatalog {
     private final Map<Key, Entry> entries = new HashMap<>();
     @Nullable
     private List<Playlist> playlists;
+    @Nullable
+    private Set<Long> protectedEpisodeIds;
     private long generation = 0;
 
     private PlaylistCatalog() {
@@ -112,10 +114,57 @@ public final class PlaylistCatalog {
         return liveTimeLeft(episodes);
     }
 
+    @NonNull
+    public List<PlaylistRule> getRules(long playlistId) {
+        return PlaylistReader.getRules(playlistId);
+    }
+
+    @NonNull
+    public Set<Long> getPlaylistIdsContaining(long itemId) {
+        return PlaylistReader.getPlaylistIdsContaining(itemId);
+    }
+
+    public int countEpisodesHiddenByFilters(long playlistId) {
+        return PlaylistReader.countEpisodesHiddenByFilters(playlistId);
+    }
+
+    @NonNull
+    public List<FeedItem> getAutoDownloadEpisodes() {
+        return PlaylistReader.getAutoDownloadEpisodes();
+    }
+
+    @NonNull
+    public Set<Long> getDismissedEpisodeIds() {
+        return PlaylistReader.getDismissedEpisodeIds();
+    }
+
+    public int getDownloadedEpisodeCountInPlaylists() {
+        return PlaylistReader.getDownloadedEpisodeCountInPlaylists();
+    }
+
+    @NonNull
+    public Set<Long> getEpisodeIdsInPlaylists() {
+        long seen;
+        synchronized (lock) {
+            if (protectedEpisodeIds != null) {
+                return protectedEpisodeIds;
+            }
+            seen = generation;
+        }
+        Set<Long> loaded = Collections.unmodifiableSet(new HashSet<>(PlaylistReader.getEpisodeIdsInPlaylists()));
+        synchronized (lock) {
+            if (generation == seen) {
+                protectedEpisodeIds = loaded;
+            }
+        }
+        return loaded;
+    }
+
     private void discard() {
         synchronized (lock) {
             generation++;
             playlists = null;
+            protectedEpisodeIds = null;
             entries.clear();
         }
     }
