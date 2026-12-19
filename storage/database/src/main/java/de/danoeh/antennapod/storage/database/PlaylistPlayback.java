@@ -75,9 +75,9 @@ public final class PlaylistPlayback {
         long podcastId = getActivePodcast(context);
         long playlistId = getActivePlaylist(context);
         if (podcastId != NO_PLAYLIST) {
-            episodes = PlaylistReader.getPodcastEpisodes(podcastId, skippedIds);
+            episodes = PlaylistCatalog.getInstance().getPodcastEpisodes(podcastId, skippedIds);
         } else if (playlistId != NO_PLAYLIST) {
-            episodes = PlaylistReader.getEpisodes(playlistId, skippedIds);
+            episodes = PlaylistCatalog.getInstance().getEpisodes(playlistId, skippedIds);
         } else {
             return new ArrayList<>();
         }
@@ -107,15 +107,11 @@ public final class PlaylistPlayback {
         if (playlistId == NO_PLAYLIST) {
             return false;
         }
-        Playlist playlist = PlaylistReader.getPlaylist(playlistId);
-        if (playlist != null && playlist.isManual()) {
-            if (PlaylistReader.getManualEpisodeIds(playlistId).contains(item.getId())) {
-                return true;
-            }
-            stop(context);
-            return false;
-        }
-        for (FeedItem episode : PlaylistReader.getEpisodes(playlistId)) {
+        PlaylistCatalog catalog = PlaylistCatalog.getInstance();
+        Playlist playlist = catalog.getPlaylist(playlistId);
+        List<FeedItem> episodes = playlist != null && playlist.isManual()
+                ? catalog.getManualEpisodes(playlistId) : catalog.getEpisodes(playlistId);
+        for (FeedItem episode : episodes) {
             if (episode.getId() == item.getId()) {
                 return true;
             }
@@ -142,15 +138,16 @@ public final class PlaylistPlayback {
         synchronized (skippedItemIds) {
             skippedIds = new HashSet<>(skippedItemIds);
         }
-        Playlist playlist = PlaylistReader.getPlaylist(playlistId);
+        PlaylistCatalog catalog = PlaylistCatalog.getInstance();
+        Playlist playlist = catalog.getPlaylist(playlistId);
         FeedItem next = playlist != null && playlist.isManual()
-                ? getNextManualEpisode(PlaylistReader.getManualEpisodes(playlistId, true),
+                ? getNextManualEpisode(catalog.getManualEpisodes(playlistId),
                         current.getId(), skippedIds, playlist.isKeepPlayed())
-                : getNextEpisode(PlaylistReader.getEpisodes(playlistId, skippedIds), current.getId(), skippedIds);
+                : getNextEpisode(catalog.getEpisodes(playlistId, skippedIds), current.getId(), skippedIds);
         if (next == null && PlaylistPreferences.shouldContinueWithNextPlaylist(context)) {
             next = startNextPlaylist(context, playlistId, current.getId());
             if (next != null) {
-                Playlist nextPlaylist = PlaylistReader.getPlaylist(getActivePlaylist(context));
+                Playlist nextPlaylist = catalog.getPlaylist(getActivePlaylist(context));
                 EventBus.getDefault().post(new PlaylistTransitionEvent(
                         nextPlaylist != null ? nextPlaylist.getName() : ""));
             }
@@ -175,7 +172,7 @@ public final class PlaylistPlayback {
         synchronized (skippedItemIds) {
             skippedIds = new HashSet<>(skippedItemIds);
         }
-        FeedItem next = getNextEpisode(PlaylistReader.getPodcastEpisodes(podcastId, skippedIds),
+        FeedItem next = getNextEpisode(PlaylistCatalog.getInstance().getPodcastEpisodes(podcastId, skippedIds),
                 current.getId(), skippedIds);
         if (next == null) {
             stop(context);
@@ -186,11 +183,11 @@ public final class PlaylistPlayback {
     @Nullable
     private static FeedItem startNextPlaylist(@NonNull Context context, long playlistId, long currentId) {
         List<Long> playlistIds = new ArrayList<>();
-        for (Playlist playlist : PlaylistReader.getPlaylists()) {
+        for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
             playlistIds.add(playlist.getId());
         }
         for (long nextPlaylistId : getFollowingPlaylistIds(playlistIds, playlistId)) {
-            FeedItem first = getNextEpisode(PlaylistReader.getEpisodes(nextPlaylistId), currentId,
+            FeedItem first = getNextEpisode(PlaylistCatalog.getInstance().getEpisodes(nextPlaylistId), currentId,
                     Collections.emptySet());
             if (first != null) {
                 start(context, nextPlaylistId);
