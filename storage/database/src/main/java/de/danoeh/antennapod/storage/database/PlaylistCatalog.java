@@ -87,15 +87,17 @@ public final class PlaylistCatalog {
 
     @NonNull
     private Entry entry(long playlistId) {
+        long playingMediaId = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
         long seen;
         synchronized (lock) {
             Entry cached = entries.get(playlistId);
-            if (cached != null) {
+            if (cached != null && cached.playingMediaId == playingMediaId) {
                 return cached;
             }
             seen = generation;
         }
-        Entry computed = playlistId == PlaylistPlayStarter.ALL_PLAYLISTS ? computeAll() : compute(playlistId);
+        Entry computed = playlistId == PlaylistPlayStarter.ALL_PLAYLISTS
+                ? computeAll(playingMediaId) : compute(playlistId, playingMediaId);
         synchronized (lock) {
             if (generation == seen) {
                 entries.put(playlistId, computed);
@@ -105,7 +107,7 @@ public final class PlaylistCatalog {
     }
 
     @NonNull
-    private Entry compute(long playlistId) {
+    private Entry compute(long playlistId, long playingMediaId) {
         Playlist playlist = null;
         for (Playlist candidate : getPlaylists()) {
             if (candidate.getId() == playlistId) {
@@ -113,7 +115,7 @@ public final class PlaylistCatalog {
             }
         }
         if (playlist == null) {
-            return new Entry(0, new ArrayList<>(), new HashSet<>());
+            return new Entry(0, new ArrayList<>(), new HashSet<>(), playingMediaId);
         }
         List<PlaylistRule> rules = PlaylistReader.getRules(playlistId);
         Set<Long> feedIds = new HashSet<>();
@@ -126,11 +128,11 @@ public final class PlaylistCatalog {
                 feedIds.add(episode.getFeedId());
             }
         }
-        return new Entry(rules.size(), episodes, feedIds);
+        return new Entry(rules.size(), episodes, feedIds, playingMediaId);
     }
 
     @NonNull
-    private Entry computeAll() {
+    private Entry computeAll(long playingMediaId) {
         Map<Long, FeedItem> unique = new LinkedHashMap<>();
         Set<Long> feedIds = new HashSet<>();
         Set<Long> ruleFeedIds = new HashSet<>();
@@ -144,7 +146,7 @@ public final class PlaylistCatalog {
                 ruleFeedIds.addAll(entry.feedIds);
             }
         }
-        return new Entry(ruleFeedIds.size(), new ArrayList<>(unique.values()), feedIds);
+        return new Entry(ruleFeedIds.size(), new ArrayList<>(unique.values()), feedIds, playingMediaId);
     }
 
     private static long liveTimeLeft(@NonNull List<FeedItem> episodes) {
@@ -198,11 +200,14 @@ public final class PlaylistCatalog {
         final int podcastCount;
         final List<FeedItem> episodes;
         final Set<Long> feedIds;
+        final long playingMediaId;
 
-        Entry(int podcastCount, @NonNull List<FeedItem> episodes, @NonNull Set<Long> feedIds) {
+        Entry(int podcastCount, @NonNull List<FeedItem> episodes, @NonNull Set<Long> feedIds,
+                long playingMediaId) {
             this.podcastCount = podcastCount;
             this.episodes = Collections.unmodifiableList(episodes);
             this.feedIds = feedIds;
+            this.playingMediaId = playingMediaId;
         }
     }
 }
