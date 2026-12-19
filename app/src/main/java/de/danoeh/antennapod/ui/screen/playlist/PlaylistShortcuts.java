@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.event.FeedItemEvent;
@@ -24,7 +26,8 @@ import de.danoeh.antennapod.event.FeedUpdateRunningEvent;
 import de.danoeh.antennapod.event.PlaylistEvent;
 import de.danoeh.antennapod.event.PlaylistTransitionEvent;
 import de.danoeh.antennapod.model.playlist.Playlist;
-import de.danoeh.antennapod.storage.database.PlaylistReader;
+import de.danoeh.antennapod.storage.database.PlaylistCatalog;
+import de.danoeh.antennapod.storage.preferences.WatchSyncPreferences;
 import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
 import de.danoeh.antennapod.ui.widget.PlaylistWidget;
 import io.reactivex.rxjava3.schedulers.Schedulers;
@@ -34,12 +37,48 @@ public final class PlaylistShortcuts {
     private static final String ID_PREFIX = "playlist_";
     private static final String ID_ALL_PLAYLISTS = "all_playlists";
     private static final int MAX_DYNAMIC_SHORTCUTS = 4;
+    private static final long CHECK_DELAY_MS = 1000;
     private static boolean registered = false;
 
     private final Context context;
+    private final PlaylistChangeDispatcher dispatcher;
+    private final AtomicBoolean checkPending = new AtomicBoolean(false);
 
     private PlaylistShortcuts(@NonNull Context context) {
         this.context = context;
+        this.dispatcher = new PlaylistChangeDispatcher(context, new PlaylistChangeDispatcher.Listener() {
+            @Override
+            public void onPlaylistsChanged() {
+                update(context);
+                onSummariesChanged();
+            }
+
+            @Override
+            public void onSummariesChanged() {
+                PlaylistWidget.refresh(context);
+                if (WatchSyncPreferences.isEnabled(context)) {
+                    WatchSyncPreferences.push(context, false);
+                }
+            }
+
+            @Override
+            public boolean wantsSummaries() {
+                return PlaylistWidget.hasWidgets(context) || WatchSyncPreferences.isEnabled(context);
+            }
+        });
+    }
+
+    private void requestCheck() {
+        if (checkPending.compareAndSet(false, true)) {
+            Schedulers.io().scheduleDirect(() -> {
+                checkPending.set(false);
+                try {
+                    dispatcher.check();
+                } catch (RuntimeException e) {
+                    Log.e(TAG, Log.getStackTraceString(e));
+                }
+            }, CHECK_DELAY_MS, TimeUnit.MILLISECONDS);
+        }
     }
 
     public static synchronized void register(@NonNull Context context) {
@@ -48,8 +87,9 @@ public final class PlaylistShortcuts {
         }
         registered = true;
         Context appContext = context.getApplicationContext();
-        EventBus.getDefault().register(new PlaylistShortcuts(appContext));
-        Schedulers.io().scheduleDirect(() -> update(appContext));
+        PlaylistShortcuts shortcuts = new PlaylistShortcuts(appContext);
+        EventBus.getDefault().register(shortcuts);
+        shortcuts.requestCheck();
     }
 
     static boolean pin(@NonNull Context context, @NonNull Playlist playlist) {
@@ -75,8 +115,7 @@ public final class PlaylistShortcuts {
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     public void onPlaylistEvent(PlaylistEvent event) {
-        PlaylistWidget.refresh(context);
-        update(context);
+        requestCheck();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -88,19 +127,19 @@ public final class PlaylistShortcuts {
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     public void onFeedItemEvent(FeedItemEvent event) {
-        PlaylistWidget.refresh(context);
+        requestCheck();
     }
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     public void onFeedUpdateRunningEvent(FeedUpdateRunningEvent event) {
         if (!event.isFeedUpdateRunning) {
-            PlaylistWidget.refresh(context);
+            requestCheck();
         }
     }
 
     private static void update(@NonNull Context context) {
         try {
-            List<Playlist> playlists = PlaylistReader.getPlaylists();
+            List<Playlist> playlists = PlaylistCatalog.getInstance().getPlaylists();
             List<ShortcutInfoCompat> shortcuts = new ArrayList<>();
             Set<String> ids = new HashSet<>();
             for (int i = 0; i < playlists.size(); i++) {

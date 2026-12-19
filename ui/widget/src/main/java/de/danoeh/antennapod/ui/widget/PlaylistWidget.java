@@ -116,6 +116,12 @@ public class PlaylistWidget extends AppWidgetProvider {
         }
     }
 
+    public static boolean hasWidgets(@NonNull Context context) {
+        int[] widgetIds = AppWidgetManager.getInstance(context)
+                .getAppWidgetIds(new ComponentName(context, PlaylistWidget.class));
+        return widgetIds != null && widgetIds.length > 0;
+    }
+
     public static void refresh(@NonNull Context context) {
         Context appContext = context.getApplicationContext();
         if (refreshPending.compareAndSet(false, true)) {
