@@ -3,8 +3,6 @@ package de.danoeh.antennapod.playback.service;
 import android.content.Intent;
 import android.media.audiofx.LoudnessEnhancer;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.webkit.URLUtil;
@@ -113,15 +111,7 @@ public class Media3PlaybackService extends MediaLibraryService {
     @Nullable
     private LoudnessEnhancer loudnessEnhancer = null;
     private float volumeAdaptionFactor = 1.0f;
-    private int autoAdvanceRetries = -1;
-    private final Handler retryHandler = new Handler(Looper.getMainLooper());
-    private static final long STALL_CHECK_DELAY_MS = 5000;
-    private static final int MAX_STALL_NUDGES = 2;
-    private int stallNudges = 0;
-    private boolean stallWaitingForFocus = false;
-    @Nullable
-    private NextEpisodeWakeLock stallWakeLock = null;
-    private final Runnable stallCheck = this::checkStalledTransition;
+    private TransitionWatchdog transitionWatchdog;
 
     @UnstableApi
     @Override
@@ -167,13 +157,13 @@ public class Media3PlaybackService extends MediaLibraryService {
 
             @Override
             public void stop() {
-                logTransitionCommand("stop");
+                transitionWatchdog.onCommand("stop", mediaSession);
                 super.stop();
             }
 
             @Override
             public void pause() {
-                logTransitionCommand("pause");
+                transitionWatchdog.onCommand("pause", mediaSession);
                 super.pause();
             }
 
@@ -296,6 +286,7 @@ public class Media3PlaybackService extends MediaLibraryService {
                 updateChapterArtwork();
             }
         };
+        transitionWatchdog = new TransitionWatchdog(this, player);
         player.addListener(playerListener);
         mediaSession = new MediaLibraryService.MediaLibrarySession.Builder(this, player, sessionCallback)
                 .setSessionActivity(new MainActivityStarter(this).withOpenPlayer().getPendingIntent())
@@ -344,19 +335,6 @@ public class Media3PlaybackService extends MediaLibraryService {
 
     MediaLibrarySessionCallback sessionCallback = new MediaLibrarySessionCallback(this) {
         @Override
-        @UnstableApi
-        public boolean onMediaButtonEvent(@NonNull MediaSession session,
-                @NonNull MediaSession.ControllerInfo controllerInfo, @NonNull Intent intent) {
-            KeyEvent keyEvent = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-            if (autoAdvanceRetries >= 0 && keyEvent != null && keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
-                PlaybackDiagnostics.log(Media3PlaybackService.this, "Media button "
-                        + KeyEvent.keyCodeToString(keyEvent.getKeyCode()) + " while starting next episode, from "
-                        + controllerInfo.getPackageName());
-            }
-            return super.onMediaButtonEvent(session, controllerInfo, intent);
-        }
-
-        @Override
         @NonNull
         @UnstableApi
         public ListenableFuture<SessionResult> onCustomCommand(@NonNull MediaSession session,
@@ -394,16 +372,6 @@ public class Media3PlaybackService extends MediaLibraryService {
 
         @Override
         public void onPlaybackSuppressionReasonChanged(int playbackSuppressionReason) {
-            if (autoAdvanceRetries >= 0) {
-                PlaybackDiagnostics.log(Media3PlaybackService.this,
-                        "Suppression reason " + playbackSuppressionReason + " while starting next episode");
-                if (stallWaitingForFocus && playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
-                    stallWaitingForFocus = false;
-                    releaseStallWakeLock();
-                    stallWakeLock = NextEpisodeWakeLock.acquire(Media3PlaybackService.this);
-                    retryHandler.postDelayed(stallCheck, STALL_CHECK_DELAY_MS);
-                }
-            }
             if (playbackSuppressionReason
                     == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) {
                 wasTemporarilySuspended = true;
@@ -423,10 +391,6 @@ public class Media3PlaybackService extends MediaLibraryService {
 
         @Override
         public void onPlaybackStateChanged(int playbackState) {
-            if (autoAdvanceRetries >= 0) {
-                PlaybackDiagnostics.log(Media3PlaybackService.this,
-                        "State " + stateName(playbackState) + " while starting next episode");
-            }
             if (playbackState == Player.STATE_BUFFERING) {
                 EventBus.getDefault().post(BufferUpdateEvent.started());
                 PlaybackServiceInterface.isPlaying = player.getPlayWhenReady(); // Immediately show as playing
@@ -461,10 +425,6 @@ public class Media3PlaybackService extends MediaLibraryService {
 
         @Override
         public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
-            if (autoAdvanceRetries >= 0) {
-                PlaybackDiagnostics.log(Media3PlaybackService.this, (playWhenReady ? "Play" : "Paused")
-                        + " while starting next episode, reason " + reason);
-            }
             PlaybackServiceInterface.isPlaying = !Util.shouldShowPlayButton(player);
             updatePlaybackPreferences();
         }
@@ -472,10 +432,6 @@ public class Media3PlaybackService extends MediaLibraryService {
         @Override
         public void onIsPlayingChanged(boolean isPlaying) {
             PlaybackServiceInterface.isPlaying = !Util.shouldShowPlayButton(player);
-            if (isPlaying && autoAdvanceRetries >= 0) {
-                PlaybackDiagnostics.log(Media3PlaybackService.this, "Next episode playing");
-                autoAdvanceRetries = -1;
-            }
             if (isPlaying && player.getCurrentMediaItem() != null) {
                 playedMediaId = player.getCurrentMediaItem().mediaId;
                 saveCurrentPosition();
@@ -539,15 +495,9 @@ public class Media3PlaybackService extends MediaLibraryService {
 
         @Override
         public void onPlayerError(@NonNull PlaybackException error) {
-            PlaybackDiagnostics.log(Media3PlaybackService.this, "Player error " + error.getErrorCodeName()
-                    + " on media " + (player.getCurrentMediaItem() != null
-                    ? player.getCurrentMediaItem().mediaId : "none")
-                    + " at " + player.getCurrentPosition() + " ms", error);
-            if (autoAdvanceRetries >= 0 && autoAdvanceRetries < 2) {
-                retryAutoAdvance();
+            if (transitionWatchdog.handleError(error)) {
                 return;
             }
-            autoAdvanceRetries = -1;
             PlaybackServiceInterface.isPlaying = false;
             EventBus.getDefault().post(new PlayerErrorEvent(
                     ExoPlayerUtils.translateErrorReason(error, Media3PlaybackService.this)));
@@ -564,8 +514,9 @@ public class Media3PlaybackService extends MediaLibraryService {
     @UnstableApi
     @Override
     public void onDestroy() {
-        retryHandler.removeCallbacksAndMessages(null);
-        releaseStallWakeLock();
+        if (transitionWatchdog != null) {
+            transitionWatchdog.release();
+        }
         PlaybackServiceInterface.isPlaying = false;
         cancelPositionObserver();
         if (sleepTimer != null) {
@@ -994,7 +945,7 @@ public class Media3PlaybackService extends MediaLibraryService {
         if (item == null) {
             return;
         }
-        cancelStallCheck();
+        transitionWatchdog.cancel();
         int startPosition = playbackStartPosition;
         boolean fromPlaylist = PlaylistPlayback.isActive(this);
         PlaybackDiagnostics.log(this, "Episode " + item.getId() + (ended ? " ended" : " skipped")
@@ -1024,16 +975,14 @@ public class Media3PlaybackService extends MediaLibraryService {
                             }
                             PlaybackDiagnostics.log(this, "Starting next episode " + nextMedia.getItemId()
                                     + (nextMedia.localFileAvailable() ? " (downloaded)" : " (streaming)"));
-                            autoAdvanceRetries = UserPreferences.isFollowQueue() ? 0 : -1;
+                            if (UserPreferences.isFollowQueue()) {
+                                transitionWatchdog.start();
+                            }
                             switchToPlayable(nextMedia);
                             player.setPlayWhenReady(UserPreferences.isFollowQueue());
                             player.setMediaItem(nextMediaItem, SkipUtils.skipIntroIfNecessary(this, nextMedia));
                             player.prepare();
                             loadChaptersOfCurrentPlayable();
-                            if (autoAdvanceRetries >= 0) {
-                                stallNudges = 0;
-                                retryHandler.postDelayed(stallCheck, STALL_CHECK_DELAY_MS);
-                            }
                         },
                         error -> PlaybackDiagnostics.log(this, "Failed to load next queue item", error),
                         () -> {
@@ -1049,99 +998,6 @@ public class Media3PlaybackService extends MediaLibraryService {
                                 EventBus.getDefault().post(new MessageEvent(getString(R.string.no_following_in_queue)));
                             }
                         });
-    }
-
-    /**
-     * Sometimes the next episode is loaded but does not start, without an error: the player gives up audio focus
-     * and does not ask for it again until the user presses pause and play. Do the same here.
-     */
-    private void checkStalledTransition() {
-        releaseStallWakeLock();
-        if (player == null || autoAdvanceRetries < 0) {
-            return; // Playing, or no longer starting the next episode
-        }
-        String state = "state " + stateName(player.getPlaybackState())
-                + ", playWhenReady " + player.getPlayWhenReady()
-                + ", suppression " + player.getPlaybackSuppressionReason();
-        if (!player.getPlayWhenReady()) {
-            PlaybackDiagnostics.log(this, "Next episode paused by request, not retrying (" + state + ")");
-            autoAdvanceRetries = -1;
-            return;
-        }
-        if (player.getPlaybackSuppressionReason() != Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
-            // Another app has audio focus for now (call, navigation), playback resumes when it is done
-            PlaybackDiagnostics.log(this, "Next episode waiting for audio focus (" + state + ")");
-            stallWaitingForFocus = true;
-            return;
-        }
-        if (stallNudges >= MAX_STALL_NUDGES) {
-            PlaybackDiagnostics.log(this, "Next episode still not playing, giving up (" + state + ")");
-            autoAdvanceRetries = -1;
-            return;
-        }
-        stallNudges++;
-        PlaybackDiagnostics.log(this, "Next episode not playing, nudge " + stallNudges + " (" + state + ")");
-        stallWakeLock = NextEpisodeWakeLock.acquire(this);
-        if (player.getPlaybackState() == Player.STATE_IDLE) {
-            player.prepare();
-        }
-        // Toggling makes the player request audio focus again
-        player.setPlayWhenReady(false);
-        player.setPlayWhenReady(true);
-        retryHandler.postDelayed(stallCheck, STALL_CHECK_DELAY_MS);
-    }
-
-    private void cancelStallCheck() {
-        retryHandler.removeCallbacks(stallCheck);
-        stallWaitingForFocus = false;
-        releaseStallWakeLock();
-    }
-
-    private void releaseStallWakeLock() {
-        if (stallWakeLock != null) {
-            stallWakeLock.release();
-            stallWakeLock = null;
-        }
-    }
-
-    private void logTransitionCommand(@NonNull String command) {
-        if (autoAdvanceRetries < 0) {
-            return;
-        }
-        MediaSession.ControllerInfo controller = mediaSession != null
-                ? mediaSession.getControllerForCurrentRequest() : null;
-        PlaybackDiagnostics.log(this, "Command " + command + " while starting next episode, from "
-                + (controller != null ? controller.getPackageName() : "the app itself"));
-    }
-
-    @NonNull
-    private static String stateName(int playbackState) {
-        switch (playbackState) {
-            case Player.STATE_IDLE:
-                return "idle";
-            case Player.STATE_BUFFERING:
-                return "buffering";
-            case Player.STATE_READY:
-                return "ready";
-            case Player.STATE_ENDED:
-                return "ended";
-            default:
-                return String.valueOf(playbackState);
-        }
-    }
-
-    private void retryAutoAdvance() {
-        autoAdvanceRetries++;
-        NextEpisodeWakeLock wakeLock = NextEpisodeWakeLock.acquire(this);
-        retryHandler.postDelayed(() -> {
-            wakeLock.release();
-            if (player == null || autoAdvanceRetries < 0 || player.getPlaybackState() != Player.STATE_IDLE) {
-                return;
-            }
-            PlaybackDiagnostics.log(this, "Retrying next episode, attempt " + autoAdvanceRetries);
-            player.prepare();
-            player.play();
-        }, 2000);
     }
 
     @UnstableApi
