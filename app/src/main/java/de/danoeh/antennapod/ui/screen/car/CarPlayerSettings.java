@@ -3,6 +3,8 @@ package de.danoeh.antennapod.ui.screen.car;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
@@ -39,6 +41,14 @@ public final class CarPlayerSettings {
         ListPreference screenOn = fragment.findPreference(CarPlayerPreferences.PREF_SCREEN_ON);
         if (screenOn != null && screenOn.getValue() == null) {
             screenOn.setValue(CarPlayerPreferences.getScreenOn(fragment.requireContext()));
+        }
+        Preference enabled = fragment.findPreference(CarPlayerPreferences.PREF_ENABLED);
+        if (enabled != null) {
+            Context context = fragment.requireContext().getApplicationContext();
+            enabled.setOnPreferenceChangeListener((preference, newValue) -> {
+                new Handler(Looper.getMainLooper()).post(() -> CarBluetooth.updateReceiver(context));
+                return true;
+            });
         }
         Preference pinned = fragment.findPreference(PREF_PINNED);
         if (pinned != null) {
