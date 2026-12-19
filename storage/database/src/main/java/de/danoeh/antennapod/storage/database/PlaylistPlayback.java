@@ -124,8 +124,12 @@ public final class PlaylistPlayback {
         return false;
     }
 
+    /**
+     * @param ended true when the episode played to its end: AntennaPod then runs automatic download itself.
+     */
     @Nullable
-    public static FeedItem getNextItem(@NonNull Context context, @NonNull FeedItem current, boolean skipped) {
+    public static FeedItem getNextItem(@NonNull Context context, @NonNull FeedItem current, boolean skipped,
+                                       boolean ended) {
         long podcastId = getActivePodcast(context);
         if (podcastId != NO_PLAYLIST) {
             return getNextPodcastItem(context, podcastId, current, skipped);
@@ -158,7 +162,9 @@ public final class PlaylistPlayback {
             stop(context);
             EventBus.getDefault().post(new PlaylistTransitionEvent(null));
         }
-        AutoDownloadManager.getInstance().autodownloadUndownloadedItems(context);
+        if (!ended) {
+            AutoDownloadManager.getInstance().autodownloadUndownloadedItems(context);
+        }
         return next;
     }
 
