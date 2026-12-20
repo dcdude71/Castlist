@@ -1,0 +1,1 @@
+Speed you pick in Android Auto or the notification now stays for the next episode. Skipped playlist episodes stay skipped even if Android closes Castlist, and undoing a skip in the car player keeps your other skips. Every play button starts playlists the same way, and a podcast tile resumes the episode you last listened to. Playlists can be the default page.
