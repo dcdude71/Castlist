@@ -1,5 +1,9 @@
 package de.danoeh.antennapod.storage.database;
 
+import de.danoeh.antennapod.event.FeedItemEvent;
+
+import static org.junit.Assert.assertNull;
+
 import android.content.Context;
 
 import org.greenrobot.eventbus.EventBus;
@@ -54,36 +58,36 @@ public class PlaylistNextEpisodeTest {
 
     @After
     public void tearDown() {
-        PlaylistPlayback.stop(context);
+        PlaylistSession.stop(context);
         AutoDownloadManager.setInstance(null);
         PodDBAdapter.tearDownTests();
     }
 
     @Test
     public void endedEpisodeIsFollowedByTheNextOldest() throws Exception {
-        PlaylistPlayback.start(context, smartPlaylist());
+        PlaylistSession.start(context, smartPlaylist());
 
-        assertEquals(item(1).getId(), PlaylistPlayback.getNextItem(context, item(0), false, true).getId());
+        assertEquals(item(1).getId(), PlaylistSession.getNextItem(context, item(0), false, true).getId());
     }
 
     @Test
     public void skippedEpisodeStaysOutForTheSession() throws Exception {
-        PlaylistPlayback.start(context, smartPlaylist());
+        PlaylistSession.start(context, smartPlaylist());
 
-        assertEquals(item(1).getId(), PlaylistPlayback.getNextItem(context, item(0), true, false).getId());
+        assertEquals(item(1).getId(), PlaylistSession.getNextItem(context, item(0), true, false).getId());
         assertEquals(List.of(item(1).getId(), item(2).getId(), item(3).getId()),
-                ids(PlaylistPlayback.getRemainingEpisodes(context)));
+                ids(PlaylistSession.getRemainingEpisodes(context)));
     }
 
     @Test
     public void nextEpisodeComesFromTheCatalogWithoutRecomputing() throws Exception {
         long playlistId = smartPlaylist();
-        PlaylistPlayback.start(context, playlistId);
+        PlaylistSession.start(context, playlistId);
         PlaylistCatalog.getInstance().getEpisodes(playlistId);
 
         markPlayedWithoutEvent(item(1));
 
-        assertEquals(item(1).getId(), PlaylistPlayback.getNextItem(context, item(0), false, true).getId());
+        assertEquals(item(1).getId(), PlaylistSession.getNextItem(context, item(0), false, true).getId());
     }
 
     @Test
@@ -92,10 +96,10 @@ public class PlaylistNextEpisodeTest {
         manual.setManual(true);
         long playlistId = PlaylistWriter.createPlaylist(manual).get();
         PlaylistWriter.addEpisodes(playlistId, List.of(item(3), item(0))).get();
-        PlaylistPlayback.start(context, playlistId);
+        PlaylistSession.start(context, playlistId);
 
-        assertEquals(item(0).getId(), PlaylistPlayback.getNextItem(context, item(3), false, true).getId());
-        assertTrue(PlaylistPlayback.isPlayingFromPlaylist(context, item(3)));
+        assertEquals(item(0).getId(), PlaylistSession.getNextItem(context, item(3), false, true).getId());
+        assertTrue(PlaylistSession.onEpisodeStarted(context, item(3)));
     }
 
     @Test
@@ -105,11 +109,69 @@ public class PlaylistNextEpisodeTest {
         rule.setEpisodeCount(1);
         rule.setPickFrom(PlaylistRule.PickFrom.OLDEST);
         PlaylistWriter.addRule(rule).get();
-        PlaylistPlayback.start(context, playlistId);
+        PlaylistSession.start(context, playlistId);
 
-        assertTrue(PlaylistPlayback.isPlayingFromPlaylist(context, item(0)));
-        assertFalse(PlaylistPlayback.isPlayingFromPlaylist(context, item(2)));
-        assertEquals(PlaylistPlayback.NO_PLAYLIST, PlaylistPlayback.getActivePlaylist(context));
+        assertTrue(PlaylistSession.onEpisodeStarted(context, item(0)));
+        assertFalse(PlaylistSession.onEpisodeStarted(context, item(2)));
+        assertEquals(PlaylistSession.NO_PLAYLIST, PlaylistSession.getActivePlaylist(context));
+    }
+
+    @Test
+    public void undoingASkipBringsOnlyThatEpisodeBack() throws Exception {
+        PlaylistSession.start(context, smartPlaylist());
+        PlaylistSession.getNextItem(context, item(0), true, false);
+        PlaylistSession.getNextItem(context, item(1), true, false);
+
+        PlaylistSession.unskip(context, item(0).getId());
+
+        assertEquals(List.of(item(0).getId(), item(2).getId(), item(3).getId()),
+                ids(PlaylistSession.getRemainingEpisodes(context)));
+    }
+
+    @Test
+    public void startingAnotherSourceForgetsSkips() throws Exception {
+        long playlistId = smartPlaylist();
+        PlaylistSession.start(context, playlistId);
+        PlaylistSession.getNextItem(context, item(0), true, false);
+
+        PlaylistSession.startPodcast(context, feed.getId());
+        PlaylistSession.start(context, playlistId);
+
+        assertEquals(4, PlaylistSession.getRemainingEpisodes(context).size());
+    }
+
+    @Test
+    public void beginPicksTheFirstPlaylistWithSomethingToPlay() throws Exception {
+        long empty = PlaylistWriter.createPlaylist(new Playlist("Empty")).get();
+        long playlistId = smartPlaylist();
+
+        FeedItem first = PlaylistSession.begin(context, PlaylistSession.ALL_PLAYLISTS);
+
+        assertEquals(item(0).getId(), first.getId());
+        assertEquals(playlistId, PlaylistSession.getActivePlaylist(context));
+        assertNull(PlaylistSession.begin(context, empty));
+    }
+
+    @Test
+    public void podcastBeginsWithTheMostRecentlyPlayedEpisodeInProgress() throws Exception {
+        setProgress(item(1), 1000, 1_000L);
+        setProgress(item(2), 1000, 2_000L);
+
+        assertEquals(item(2).getId(), PlaylistSession.beginPodcast(context, feed.getId()).getId());
+        assertEquals(feed.getId(), PlaylistSession.getActivePodcast(context));
+    }
+
+    @Test
+    public void podcastBeginsWithItsFirstEpisodeWhenNoneIsInProgress() throws Exception {
+        assertEquals(item(0).getId(), PlaylistSession.beginPodcast(context, feed.getId()).getId());
+    }
+
+    @Test
+    public void podcastKeepsPlayingTheCurrentEpisode() throws Exception {
+        setProgress(item(2), 1000, 2_000L);
+        PlaybackPreferences.writeMediaPlaying(item(3).getMedia());
+
+        assertEquals(item(3).getId(), PlaylistSession.beginPodcast(context, feed.getId()).getId());
     }
 
     private long smartPlaylist() throws Exception {
@@ -138,6 +200,17 @@ public class PlaylistNextEpisodeTest {
         adapter.setCompleteFeed(feed);
         adapter.close();
         return feed;
+    }
+
+    private void setProgress(FeedItem item, int position, long lastPlayed) {
+        item.getMedia().setPosition(position);
+        item.getMedia().setLastPlayedTimeStatistics(lastPlayed);
+        item.getMedia().setLastPlayedTimeHistory(new Date(lastPlayed));
+        PodDBAdapter adapter = PodDBAdapter.getInstance();
+        adapter.open();
+        adapter.setFeedMediaPlaybackInformation(item.getMedia());
+        adapter.close();
+        EventBus.getDefault().post(new FeedItemEvent(List.of(item), false));
     }
 
     private void markPlayedWithoutEvent(FeedItem item) {

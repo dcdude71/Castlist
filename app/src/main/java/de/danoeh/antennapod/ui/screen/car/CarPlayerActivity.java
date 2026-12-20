@@ -68,7 +68,6 @@ import de.danoeh.antennapod.event.playback.PlaybackPositionEvent;
 import de.danoeh.antennapod.event.playback.PlaybackServiceEvent;
 import de.danoeh.antennapod.model.feed.Chapter;
 import de.danoeh.antennapod.model.feed.Feed;
-import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.playback.service.PlaybackController;
@@ -76,7 +75,7 @@ import de.danoeh.antennapod.playback.service.PlaybackServiceInterface;
 import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.FeedSkipForward;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistSummary;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
@@ -381,16 +380,16 @@ public class CarPlayerActivity extends AppCompatActivity {
 
     @NonNull
     private static String describeSource(@NonNull Context context) {
-        long podcastId = PlaylistPlayback.getActivePodcast(context);
-        if (podcastId != PlaylistPlayback.NO_PLAYLIST) {
+        long podcastId = PlaylistSession.getActivePodcast(context);
+        if (podcastId != PlaylistSession.NO_PLAYLIST) {
             Feed feed = findFeed(podcastId);
-            int left = PlaylistPlayback.getRemainingEpisodes(context).size();
+            int left = PlaylistSession.getRemainingEpisodes(context).size();
             return withCount(context, feed != null ? feed.getTitle() : "", left);
         }
-        long playlistId = PlaylistPlayback.getActivePlaylist(context);
-        if (playlistId != PlaylistPlayback.NO_PLAYLIST) {
+        long playlistId = PlaylistSession.getActivePlaylist(context);
+        if (playlistId != PlaylistSession.NO_PLAYLIST) {
             Playlist playlist = PlaylistCatalog.getInstance().getPlaylist(playlistId);
-            int left = PlaylistPlayback.getRemainingEpisodes(context).size();
+            int left = PlaylistSession.getRemainingEpisodes(context).size();
             return withCount(context, playlist != null ? playlist.getName() : "", left);
         }
         return withCount(context, context.getString(R.string.queue_label), DBReader.getQueue().size());
@@ -528,8 +527,8 @@ public class CarPlayerActivity extends AppCompatActivity {
             return;
         }
         undoMediaId = media.getId();
-        undoPlaylistId = PlaylistPlayback.getActivePlaylist(this);
-        undoPodcastId = PlaylistPlayback.getActivePodcast(this);
+        undoPlaylistId = PlaylistSession.getActivePlaylist(this);
+        undoPodcastId = PlaylistSession.getActivePodcast(this);
         PlaybackController.bindToMedia3Service(this, controller -> controller.seekToNextMediaItem());
         undo.setVisibility(View.VISIBLE);
         handler.removeCallbacksAndMessages(null);
@@ -561,10 +560,15 @@ public class CarPlayerActivity extends AppCompatActivity {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(media -> {
-                    if (podcastId != PlaylistPlayback.NO_PLAYLIST) {
-                        PlaylistPlayback.startPodcast(context, podcastId);
-                    } else if (playlistId != PlaylistPlayback.NO_PLAYLIST) {
-                        PlaylistPlayback.start(context, playlistId);
+                    if ((podcastId != PlaylistSession.NO_PLAYLIST
+                            && podcastId == PlaylistSession.getActivePodcast(context))
+                            || (playlistId != PlaylistSession.NO_PLAYLIST
+                            && playlistId == PlaylistSession.getActivePlaylist(context))) {
+                        PlaylistSession.unskip(context, media.getItemId());
+                    } else if (podcastId != PlaylistSession.NO_PLAYLIST) {
+                        PlaylistSession.startPodcast(context, podcastId);
+                    } else if (playlistId != PlaylistSession.NO_PLAYLIST) {
+                        PlaylistSession.start(context, playlistId);
                     }
                     new PlaybackServiceStarter(context, media).start();
                 }, error -> Log.e(TAG, Log.getStackTraceString(error))));
@@ -650,7 +654,7 @@ public class CarPlayerActivity extends AppCompatActivity {
 
     @NonNull
     private static List<Tile> loadPlaylistTiles(@NonNull Context context) {
-        long active = PlaylistPlayback.getActivePlaylist(context);
+        long active = PlaylistSession.getActivePlaylist(context);
         PlaylistCatalog catalog = PlaylistCatalog.getInstance();
         List<Tile> result = new ArrayList<>();
         for (long id : CarPins.getPlaylists(context)) {
@@ -675,7 +679,7 @@ public class CarPlayerActivity extends AppCompatActivity {
 
     @NonNull
     private static List<Tile> loadPodcastTiles(@NonNull Context context) {
-        long active = PlaylistPlayback.getActivePodcast(context);
+        long active = PlaylistSession.getActivePodcast(context);
         Map<Long, Feed> feeds = new HashMap<>();
         for (Feed feed : DBReader.getFeedList()) {
             feeds.put(feed.getId(), feed);
@@ -785,27 +789,10 @@ public class CarPlayerActivity extends AppCompatActivity {
             return;
         }
         Context context = getApplicationContext();
-        long current = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
-        disposables.add(Maybe.fromCallable(() -> {
-            List<FeedItem> episodes = PlaylistCatalog.getInstance().getPodcastEpisodes(tile.id, Collections.emptySet());
-            FeedItem first = null;
-            for (FeedItem episode : episodes) {
-                if (episode.getMedia() == null) {
-                    continue;
-                }
-                if (episode.getMedia().getId() == current) {
-                    return episode;
-                }
-                if (first == null || (first.getMedia().getPosition() == 0 && episode.getMedia().getPosition() > 0)) {
-                    first = episode;
-                }
-            }
-            return first;
-        })
+        disposables.add(Maybe.fromCallable(() -> PlaylistSession.beginPodcast(context, tile.id))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(episode -> {
-                    PlaylistPlayback.startPodcast(context, tile.id);
                     ItemActionButton button = episode.getMedia().isDownloaded()
                             ? new PlayActionButton(episode) : new StreamActionButton(episode);
                     button.onClick(this);

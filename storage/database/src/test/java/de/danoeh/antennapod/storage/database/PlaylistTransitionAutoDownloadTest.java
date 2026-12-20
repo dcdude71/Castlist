@@ -48,25 +48,25 @@ public class PlaylistTransitionAutoDownloadTest {
         feed = createFeed(3);
         long playlistId = PlaylistWriter.createPlaylist(new Playlist("Morning")).get();
         PlaylistWriter.addRule(new PlaylistRule(playlistId, feed.getId())).get();
-        PlaylistPlayback.start(context, playlistId);
+        PlaylistSession.start(context, playlistId);
     }
 
     @After
     public void tearDown() {
-        PlaylistPlayback.stop(context);
+        PlaylistSession.stop(context);
         AutoDownloadManager.setInstance(null);
         PodDBAdapter.tearDownTests();
     }
 
     @Test
     public void endedEpisodeLeavesAutoDownloadToAntennaPod() {
-        PlaylistPlayback.getNextItem(context, feed.getItems().get(0), false, true);
+        PlaylistSession.getNextItem(context, feed.getItems().get(0), false, true);
         assertEquals(0, autoDownload.runs);
     }
 
     @Test
     public void skippedEpisodeRunsAutoDownloadOnce() {
-        PlaylistPlayback.getNextItem(context, feed.getItems().get(0), true, false);
+        PlaylistSession.getNextItem(context, feed.getItems().get(0), true, false);
         assertEquals(1, autoDownload.runs);
     }
 

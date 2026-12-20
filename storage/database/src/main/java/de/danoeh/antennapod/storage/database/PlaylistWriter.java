@@ -50,7 +50,7 @@ public final class PlaylistWriter {
                 PlaylistDbAdapter playlists = adapter.getPlaylistDbAdapter();
                 Playlist original = playlists.getPlaylist(playlistId);
                 if (original == null) {
-                    return PlaylistPlayback.NO_PLAYLIST;
+                    return PlaylistSession.NO_PLAYLIST;
                 }
                 Playlist copy = new Playlist(name);
                 copy.setAutoDownload(original.isAutoDownload());
@@ -77,7 +77,7 @@ public final class PlaylistWriter {
         return dbExec.submit(() -> {
             Playlist original = PlaylistReader.getPlaylist(playlistId);
             if (original == null) {
-                return PlaylistPlayback.NO_PLAYLIST;
+                return PlaylistSession.NO_PLAYLIST;
             }
             List<Long> itemIds = new ArrayList<>();
             for (FeedItem item : PlaylistReader.getEpisodes(playlistId)) {
