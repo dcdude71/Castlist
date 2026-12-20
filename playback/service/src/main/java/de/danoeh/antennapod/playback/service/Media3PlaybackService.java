@@ -826,6 +826,7 @@ public class Media3PlaybackService extends MediaLibraryService {
             newSpeed = selectedSpeeds.get(speedPosition + 1);
         }
 
+        UserPreferences.setPlaybackSpeed(newSpeed);
         player.setPlaybackSpeed(newSpeed);
     }
 
