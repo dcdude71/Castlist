@@ -30,19 +30,16 @@ import java.util.List;
 import java.util.Set;
 
 import de.danoeh.antennapod.R;
-import de.danoeh.antennapod.actionbutton.ItemActionButton;
-import de.danoeh.antennapod.actionbutton.PlayActionButton;
-import de.danoeh.antennapod.actionbutton.StreamActionButton;
 import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.event.FeedItemEvent;
 import de.danoeh.antennapod.event.MessageEvent;
 import de.danoeh.antennapod.event.PlaylistEvent;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistSummary;
 import de.danoeh.antennapod.storage.database.PlaylistWriter;
+import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
 import de.danoeh.antennapod.ui.common.EmptyViewHandler;
 import de.danoeh.antennapod.ui.common.PlaylistTime;
 import de.danoeh.antennapod.ui.common.ThemeUtils;
@@ -59,7 +56,6 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
     private PlaylistAdapter adapter;
     private EmptyViewHandler emptyView;
     private Disposable disposable;
-    private Disposable playDisposable;
     private boolean displayUpArrow;
     private View listPane;
     private View paneDivider;
@@ -170,9 +166,6 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
         if (disposable != null) {
             disposable.dispose();
         }
-        if (playDisposable != null) {
-            playDisposable.dispose();
-        }
     }
 
     @Override
@@ -205,32 +198,7 @@ public class PlaylistsFragment extends Fragment implements Toolbar.OnMenuItemCli
     }
 
     private void playFromTop() {
-        if (playDisposable != null) {
-            playDisposable.dispose();
-        }
-        playDisposable = Observable.fromCallable(() -> {
-            PlaylistCatalog catalog = PlaylistCatalog.getInstance();
-            for (Playlist playlist : catalog.getPlaylists()) {
-                List<FeedItem> episodes = catalog.getEpisodes(playlist.getId());
-                if (!episodes.isEmpty() && episodes.get(0).getMedia() != null) {
-                    return new Pair<>(playlist.getId(), episodes.get(0));
-                }
-            }
-            return new Pair<Long, FeedItem>(PlaylistPlayback.NO_PLAYLIST, null);
-        })
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(result -> {
-                    FeedItem first = result.second;
-                    if (first == null) {
-                        EventBus.getDefault().post(new MessageEvent(getString(R.string.playlists_nothing_to_play)));
-                        return;
-                    }
-                    PlaylistPlayback.start(requireContext(), result.first);
-                    ItemActionButton button = first.getMedia().isDownloaded()
-                            ? new PlayActionButton(first) : new StreamActionButton(first);
-                    button.onClick(requireContext());
-                }, error -> Log.e(TAG, Log.getStackTraceString(error)));
+        startActivity(PlaylistPlayStarter.getIntent(requireContext(), PlaylistPlayStarter.ALL_PLAYLISTS));
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

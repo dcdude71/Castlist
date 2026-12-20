@@ -49,7 +49,7 @@ import de.danoeh.antennapod.model.feed.FeedItemFilter;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.model.playlist.PlaylistRule;
 import de.danoeh.antennapod.net.download.serviceinterface.AutoDownloadManager;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistWriter;
 import de.danoeh.antennapod.ui.common.ConfirmationDialog;
@@ -240,7 +240,7 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
             return;
         }
         FeedItem first = episodes.get(0);
-        PlaylistPlayback.start(requireContext(), playlistId);
+        PlaylistSession.start(requireContext(), playlistId);
         ItemActionButton button = first.getMedia().isDownloaded()
                 ? new PlayActionButton(first) : new StreamActionButton(first);
         button.onClick(requireContext());
@@ -250,7 +250,7 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
         if (item.getMedia() == null) {
             return;
         }
-        PlaylistPlayback.start(requireContext(), playlistId);
+        PlaylistSession.start(requireContext(), playlistId);
         ItemActionButton button = item.getMedia().isDownloaded()
                 ? new PlayActionButton(item) : new StreamActionButton(item);
         button.onClick(requireContext());
@@ -392,8 +392,8 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
             @Override
             public void onConfirmButtonPressed(DialogInterface dialog) {
                 dialog.dismiss();
-                if (PlaylistPlayback.getActivePlaylist(requireContext()) == playlistId) {
-                    PlaylistPlayback.stop(requireContext());
+                if (PlaylistSession.getActivePlaylist(requireContext()) == playlistId) {
+                    PlaylistSession.stop(requireContext());
                 }
                 PlaylistWriter.deletePlaylist(playlistId);
                 if (getParentFragment() instanceof PlaylistsFragment) {

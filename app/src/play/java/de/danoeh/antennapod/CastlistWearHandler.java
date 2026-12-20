@@ -14,7 +14,7 @@ import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.net.sync.wearinterface.CastlistWearPlaylists;
 import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistSummary;
 
@@ -62,29 +62,12 @@ final class CastlistWearHandler {
     }
 
     private static void playPlaylist(@NonNull Context context, long requestedId) {
-        long target = requestedId;
-        FeedItem first = null;
-        if (requestedId == CastlistWearPlaylists.ALL_PLAYLISTS) {
-            for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
-                List<FeedItem> episodes = PlaylistCatalog.getInstance().getEpisodes(playlist.getId());
-                if (!episodes.isEmpty() && episodes.get(0).getMedia() != null) {
-                    target = playlist.getId();
-                    first = episodes.get(0);
-                    break;
-                }
-            }
-        } else {
-            List<FeedItem> episodes = PlaylistCatalog.getInstance().getEpisodes(requestedId);
-            if (!episodes.isEmpty() && episodes.get(0).getMedia() != null) {
-                first = episodes.get(0);
-            }
-        }
+        Context appContext = context.getApplicationContext();
+        FeedItem first = PlaylistSession.begin(appContext, requestedId);
         if (first == null) {
             Log.d(TAG, "Nothing to play in playlist " + requestedId);
             return;
         }
-        Context appContext = context.getApplicationContext();
-        PlaylistPlayback.start(appContext, target);
         new PlaybackServiceStarter(appContext, first.getMedia())
                 .start();
     }

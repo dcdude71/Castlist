@@ -15,7 +15,7 @@ import java.util.List;
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.playback.base.MediaItemAdapter;
 import de.danoeh.antennapod.playback.service.R;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 
 public final class PlaylistMediaLibrary {
@@ -80,7 +80,7 @@ public final class PlaylistMediaLibrary {
         }
         long playlistId = Long.parseLong(parts[0]);
         Long.parseLong(parts[1]);
-        PlaylistPlayback.start(context, playlistId);
+        PlaylistSession.start(context, playlistId);
         return parts[1];
     }
 

@@ -16,7 +16,7 @@ import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.databinding.CoverFragmentBinding;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.playlist.Playlist;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.ui.common.PlaylistTime;
 import de.danoeh.antennapod.ui.common.ThemeUtils;
@@ -33,8 +33,8 @@ final class PlaylistLine {
     static void update(@NonNull CoverFragmentBinding binding) {
         TextView line = getOrCreate(binding);
         Context context = line.getContext().getApplicationContext();
-        long playlistId = PlaylistPlayback.getActivePlaylist(context);
-        if (playlistId == PlaylistPlayback.NO_PLAYLIST) {
+        long playlistId = PlaylistSession.getActivePlaylist(context);
+        if (playlistId == PlaylistSession.NO_PLAYLIST) {
             line.setVisibility(View.GONE);
             return;
         }
@@ -44,7 +44,7 @@ final class PlaylistLine {
                 emitter.onComplete();
                 return;
             }
-            List<FeedItem> episodes = PlaylistPlayback.getRemainingEpisodes(context);
+            List<FeedItem> episodes = PlaylistSession.getRemainingEpisodes(context);
             long timeLeft = PlaylistCatalog.getInstance().getTimeLeftMillis(episodes);
             emitter.onSuccess(timeLeft > 0 ? context.getString(R.string.playlist_summary, playlist.getName(),
                     context.getString(R.string.playlist_time_left,

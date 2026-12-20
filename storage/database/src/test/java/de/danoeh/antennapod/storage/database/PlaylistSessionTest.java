@@ -16,18 +16,18 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-public class PlaylistPlaybackTest {
+public class PlaylistSessionTest {
 
     @Test
     public void testNextSkipsCurrentEpisode() {
         List<FeedItem> episodes = episodes(1, 2, 3);
-        assertEquals(2, PlaylistPlayback.getNextEpisode(episodes, 1, new HashSet<>()).getId());
+        assertEquals(2, PlaylistSession.getNextEpisode(episodes, 1, new HashSet<>()).getId());
     }
 
     @Test
     public void testNextWhenCurrentIsNoLongerInList() {
         List<FeedItem> episodes = episodes(2, 3);
-        assertEquals(2, PlaylistPlayback.getNextEpisode(episodes, 1, new HashSet<>()).getId());
+        assertEquals(2, PlaylistSession.getNextEpisode(episodes, 1, new HashSet<>()).getId());
     }
 
     @Test
@@ -35,51 +35,51 @@ public class PlaylistPlaybackTest {
         List<FeedItem> episodes = episodes(1, 2, 3);
         Set<Long> skipped = new HashSet<>();
         skipped.add(1L);
-        assertEquals(3, PlaylistPlayback.getNextEpisode(episodes, 2, skipped).getId());
+        assertEquals(3, PlaylistSession.getNextEpisode(episodes, 2, skipped).getId());
     }
 
     @Test
     public void testNoNextAtEndOfPlaylist() {
-        assertNull(PlaylistPlayback.getNextEpisode(episodes(1), 1, new HashSet<>()));
-        assertNull(PlaylistPlayback.getNextEpisode(new ArrayList<>(), 1, new HashSet<>()));
+        assertNull(PlaylistSession.getNextEpisode(episodes(1), 1, new HashSet<>()));
+        assertNull(PlaylistSession.getNextEpisode(new ArrayList<>(), 1, new HashSet<>()));
     }
 
     @Test
     public void testFollowingPlaylistsComeAfterCurrent() {
         assertEquals(Arrays.asList(30L, 40L),
-                PlaylistPlayback.getFollowingPlaylistIds(Arrays.asList(10L, 20L, 30L, 40L), 20L));
+                PlaylistSession.getFollowingPlaylistIds(Arrays.asList(10L, 20L, 30L, 40L), 20L));
     }
 
     @Test
     public void testNoFollowingPlaylistAfterLast() {
-        assertTrue(PlaylistPlayback.getFollowingPlaylistIds(Arrays.asList(10L, 20L), 20L).isEmpty());
+        assertTrue(PlaylistSession.getFollowingPlaylistIds(Arrays.asList(10L, 20L), 20L).isEmpty());
     }
 
     @Test
     public void testNoFollowingPlaylistWhenCurrentIsDeleted() {
-        assertTrue(PlaylistPlayback.getFollowingPlaylistIds(Arrays.asList(10L, 20L), 99L).isEmpty());
+        assertTrue(PlaylistSession.getFollowingPlaylistIds(Arrays.asList(10L, 20L), 99L).isEmpty());
     }
 
     @Test
     public void testManualNextFollowsListOrderFromCurrent() {
         List<FeedItem> episodes = episodes(1, 2, 3, 4);
-        assertEquals(4, PlaylistPlayback.getNextManualEpisode(episodes, 3, new HashSet<>(), false).getId());
-        assertNull(PlaylistPlayback.getNextManualEpisode(episodes, 4, new HashSet<>(), false));
+        assertEquals(4, PlaylistSession.getNextManualEpisode(episodes, 3, new HashSet<>(), false).getId());
+        assertNull(PlaylistSession.getNextManualEpisode(episodes, 4, new HashSet<>(), false));
     }
 
     @Test
     public void testManualNextSkipsPlayedUnlessKept() {
         List<FeedItem> episodes = episodes(1, 2, 3);
         episodes.get(1).setPlayed(true);
-        assertEquals(3, PlaylistPlayback.getNextManualEpisode(episodes, 1, new HashSet<>(), false).getId());
-        assertEquals(2, PlaylistPlayback.getNextManualEpisode(episodes, 1, new HashSet<>(), true).getId());
+        assertEquals(3, PlaylistSession.getNextManualEpisode(episodes, 1, new HashSet<>(), false).getId());
+        assertEquals(2, PlaylistSession.getNextManualEpisode(episodes, 1, new HashSet<>(), true).getId());
     }
 
     @Test
     public void testManualNextStartsAtTopWhenCurrentIsNotInList() {
         Set<Long> skipped = new HashSet<>();
         skipped.add(2L);
-        assertEquals(3, PlaylistPlayback.getNextManualEpisode(episodes(2, 3), 9, skipped, false).getId());
+        assertEquals(3, PlaylistSession.getNextManualEpisode(episodes(2, 3), 9, skipped, false).getId());
     }
 
     @Test
