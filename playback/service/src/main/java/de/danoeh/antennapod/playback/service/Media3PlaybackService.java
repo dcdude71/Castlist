@@ -62,7 +62,7 @@ import de.danoeh.antennapod.playback.service.internal.ClockSleepTimer;
 import de.danoeh.antennapod.playback.service.internal.EpisodeSleepTimer;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.DBWriter;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerType;
@@ -617,7 +617,7 @@ public class Media3PlaybackService extends MediaLibraryService {
                     }
                     FeedMedia media = DBReader.getFeedMedia(mediaId);
                     playingFromPlaylist = media.getItem() != null
-                            && PlaylistPlayback.isPlayingFromPlaylist(this, media.getItem());
+                            && PlaylistSession.onEpisodeStarted(this, media.getItem());
                     return media;
                 })
                         .subscribeOn(Schedulers.io())
@@ -826,6 +826,7 @@ public class Media3PlaybackService extends MediaLibraryService {
             newSpeed = selectedSpeeds.get(speedPosition + 1);
         }
 
+        UserPreferences.setPlaybackSpeed(newSpeed);
         player.setPlaybackSpeed(newSpeed);
     }
 
@@ -947,12 +948,12 @@ public class Media3PlaybackService extends MediaLibraryService {
         }
         transitionWatchdog.cancel();
         int startPosition = playbackStartPosition;
-        boolean fromPlaylist = PlaylistPlayback.isActive(this);
+        boolean fromPlaylist = PlaylistSession.isActive(this);
         PlaybackDiagnostics.log(this, "Episode " + item.getId() + (ended ? " ended" : " skipped")
                 + (fromPlaylist ? ", playlist mode" : ""));
         NextEpisodeWakeLock wakeLock = NextEpisodeWakeLock.acquire(this);
         queueLoaderDisposable = Maybe.fromCallable(() -> {
-            FeedItem nextItem = PlaylistPlayback.getNextItem(this, item, wasSkipped, ended);
+            FeedItem nextItem = PlaylistSession.getNextItem(this, item, wasSkipped, ended);
             boolean hasNext = nextItem != null && nextItem.getMedia() != null;
             updateDatabaseAfterPlayback(media, startPosition, ended, wasSkipped, hasNext);
             if (hasNext) {

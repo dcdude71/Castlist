@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.playback.base.PlayerStatus;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistSummary;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
@@ -54,7 +54,7 @@ public class PlaylistWidget extends AppWidgetProvider {
     private static final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor();
     private static final AtomicBoolean refreshPending = new AtomicBoolean(false);
     private static volatile Boolean playing = null;
-    private static volatile long lastActivePlaylist = PlaylistPlayback.NO_PLAYLIST;
+    private static volatile long lastActivePlaylist = PlaylistSession.NO_PLAYLIST;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -107,7 +107,7 @@ public class PlaylistWidget extends AppWidgetProvider {
             return;
         }
         boolean nowPlaying = state.status == PlayerStatus.PLAYING;
-        long active = PlaylistPlayback.getActivePlaylist(context);
+        long active = PlaylistSession.getActivePlaylist(context);
         Boolean wasPlaying = playing;
         if (wasPlaying == null || wasPlaying != nowPlaying || active != lastActivePlaylist) {
             playing = nowPlaying;
@@ -151,7 +151,7 @@ public class PlaylistWidget extends AppWidgetProvider {
         Boolean knownPlaying = playing;
         boolean isPlaying = knownPlaying != null ? knownPlaying
                 : PlaybackPreferences.getCurrentPlayerStatus() == PlaybackPreferences.PLAYER_STATUS_PLAYING;
-        long active = PlaylistPlayback.getActivePlaylist(context);
+        long active = PlaylistSession.getActivePlaylist(context);
         Map<Long, long[]> counts = new HashMap<>();
 
         for (int widgetId : widgetIds) {
@@ -225,7 +225,7 @@ public class PlaylistWidget extends AppWidgetProvider {
             long[] stats = counts.get(playlist.getId());
             boolean allTile = playlist.getId() == PlaylistPlayStarter.ALL_PLAYLISTS;
             boolean tilePlaying = isPlaying && (active == playlist.getId()
-                    || (allTile && active != PlaylistPlayback.NO_PLAYLIST));
+                    || (allTile && active != PlaylistSession.NO_PLAYLIST));
             views.addView(R.id.playlistWidgetTiles,
                     createTile(context, playlist, stats == null ? 0 : (int) stats[0],
                     stats == null ? 0 : stats[1], tilePlaying, compact));

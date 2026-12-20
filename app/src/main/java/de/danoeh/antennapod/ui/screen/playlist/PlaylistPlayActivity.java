@@ -11,17 +11,14 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import java.util.List;
-
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.actionbutton.ItemActionButton;
 import de.danoeh.antennapod.actionbutton.PlayActionButton;
 import de.danoeh.antennapod.actionbutton.StreamActionButton;
 import de.danoeh.antennapod.event.PlayerStatusEvent;
 import de.danoeh.antennapod.model.feed.FeedItem;
-import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.playback.service.PlaybackServiceInterface;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.ui.appstartintent.PlaylistPlayStarter;
@@ -47,37 +44,23 @@ public class PlaylistPlayActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         long requestedId = getIntent().getLongExtra(PlaylistPlayStarter.EXTRA_PLAYLIST_ID,
-                PlaylistPlayback.NO_PLAYLIST);
+                PlaylistSession.NO_PLAYLIST);
         final FeedItem[] first = new FeedItem[1];
-        final long[] target = {requestedId};
         disposable = Single.fromCallable(() -> {
-            if (requestedId == PlaylistPlayStarter.ALL_PLAYLISTS) {
-                for (Playlist playlist : PlaylistCatalog.getInstance().getPlaylists()) {
-                    List<FeedItem> episodes = PlaylistCatalog.getInstance().getEpisodes(playlist.getId());
-                    if (!episodes.isEmpty() && episodes.get(0).getMedia() != null) {
-                        target[0] = playlist.getId();
-                        first[0] = episodes.get(0);
-                        return READY;
-                    }
-                }
-                return EMPTY_ALL;
-            }
-            long playlistId = requestedId;
-            if (PlaylistCatalog.getInstance().getPlaylist(playlistId) == null) {
+            if (requestedId != PlaylistPlayStarter.ALL_PLAYLISTS
+                    && PlaylistCatalog.getInstance().getPlaylist(requestedId) == null) {
                 return MISSING;
             }
-            List<FeedItem> episodes = PlaylistCatalog.getInstance().getEpisodes(playlistId);
-            if (episodes.isEmpty() || episodes.get(0).getMedia() == null) {
-                return EMPTY;
+            first[0] = PlaylistSession.begin(this, requestedId);
+            if (first[0] != null) {
+                return READY;
             }
-            first[0] = episodes.get(0);
-            return READY;
+            return requestedId == PlaylistPlayStarter.ALL_PLAYLISTS ? EMPTY_ALL : EMPTY;
         })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(result -> {
                     if (result == READY) {
-                        PlaylistPlayback.start(this, target[0]);
                         ItemActionButton button = first[0].getMedia().isDownloaded()
                                 ? new PlayActionButton(first[0]) : new StreamActionButton(first[0]);
                         button.onClick(this);

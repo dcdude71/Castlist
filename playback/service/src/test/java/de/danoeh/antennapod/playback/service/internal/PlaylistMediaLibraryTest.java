@@ -14,7 +14,7 @@ import org.robolectric.RuntimeEnvironment;
 import java.util.List;
 
 import de.danoeh.antennapod.model.playlist.Playlist;
-import de.danoeh.antennapod.storage.database.PlaylistPlayback;
+import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistWriter;
 import de.danoeh.antennapod.storage.database.PodDBAdapter;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
@@ -74,9 +74,9 @@ public class PlaylistMediaLibraryTest {
             }
             throw new AssertionError("Accepted " + id);
         }
-        assertEquals(PlaylistPlayback.NO_PLAYLIST, PlaylistPlayback.getActivePlaylist(context));
+        assertEquals(PlaylistSession.NO_PLAYLIST, PlaylistSession.getActivePlaylist(context));
         assertEquals("12", PlaylistMediaLibrary.resolveMediaId(context, "PlaylistEpisode:5:12"));
-        assertEquals(5, PlaylistPlayback.getActivePlaylist(context));
+        assertEquals(5, PlaylistSession.getActivePlaylist(context));
     }
 
     @Test
