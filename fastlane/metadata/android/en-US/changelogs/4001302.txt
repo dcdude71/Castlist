@@ -1,0 +1,1 @@
+Long-press an episode in a playlist to open its podcast, and reach the podcast's settings from there.
