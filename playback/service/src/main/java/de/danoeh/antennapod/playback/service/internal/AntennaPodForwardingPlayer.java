@@ -58,7 +58,9 @@ public class AntennaPodForwardingPlayer extends ForwardingPlayer {
         }
         // -1 if not found, so the first speed is next
         int position = speeds.indexOf(getPlaybackParameters().speed);
-        setPlaybackSpeed(speeds.get((position + 1) % speeds.size()));
+        float newSpeed = speeds.get((position + 1) % speeds.size());
+        UserPreferences.setPlaybackSpeed(newSpeed);
+        setPlaybackSpeed(newSpeed);
     }
 
     public boolean seekToNextChapter(@Nullable List<Chapter> chapters) {
