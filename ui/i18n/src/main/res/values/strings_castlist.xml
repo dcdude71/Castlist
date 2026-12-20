@@ -4,4 +4,5 @@
     <string name="pref_category_bug_reports">Bug reports</string>
     <string name="pref_playback_log_title">Record playback log</string>
     <string name="pref_playback_log_summary">Writes what happens when episodes start and change to playback-log.txt, to attach to a bug report</string>
+    <string name="playlist_open_podcast">Open podcast</string>
 </resources>
