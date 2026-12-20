@@ -165,3 +165,7 @@ From the architecture review of 2026-12-19 (issues #11–#16, PR #29; plan in Gi
 - #8: `Media3PlaybackService.setNextPlaybackSpeed` (speed button in Android Auto and the notification) also saves the global speed, like the app's speed dialog, so it carries to the next episode.
 - #9: Playlists is a Default page choice (`default_page_values` in ui/preferences).
 - #10: the issue forms point to Castlist; the GitHub About text no longer links antennapod.org.
+
+## Open podcast from a playlist (v0.13.2, 2026-12-20)
+
+- #4: the long-press menu on a playlist's episode list has "Open podcast" (`playlist_open_podcast` in `strings_castlist.xml`). It is added by `PlaylistEpisodesFragment.onEpisodeBound`, which wraps the list adapter's context menu listener, so upstream's `feeditemlist_context.xml` stays unchanged. Upstream #9041 (after 3.13) removes "Open podcast" from the player and episode screen menus; tapping the podcast name replaces it there.
