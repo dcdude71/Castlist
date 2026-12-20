@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import android.view.Menu;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -44,6 +45,7 @@ import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.event.FeedItemEvent;
 import de.danoeh.antennapod.event.MessageEvent;
 import de.danoeh.antennapod.event.PlaylistEvent;
+import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedItemFilter;
 import de.danoeh.antennapod.model.playlist.Playlist;
@@ -52,10 +54,12 @@ import de.danoeh.antennapod.net.download.serviceinterface.AutoDownloadManager;
 import de.danoeh.antennapod.storage.database.PlaylistSession;
 import de.danoeh.antennapod.storage.database.PlaylistCatalog;
 import de.danoeh.antennapod.storage.database.PlaylistWriter;
+import de.danoeh.antennapod.ui.appstartintent.OnlineFeedviewActivityStarter;
 import de.danoeh.antennapod.ui.common.ConfirmationDialog;
 import de.danoeh.antennapod.ui.common.PlaylistTime;
 import de.danoeh.antennapod.ui.screen.car.CarPins;
 import de.danoeh.antennapod.ui.screen.car.CarPlayerPreferences;
+import de.danoeh.antennapod.ui.screen.feed.FeedItemlistFragment;
 import de.danoeh.antennapod.ui.screen.watch.WatchSyncMenu;
 import de.danoeh.antennapod.ui.episodeslist.EpisodeItemViewHolder;
 import de.danoeh.antennapod.ui.episodeslist.EpisodesListFragment;
@@ -317,6 +321,17 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
     @Override
     protected void onEpisodeBound(EpisodeItemViewHolder holder) {
         FeedItem item = holder.getFeedItem();
+        holder.itemView.setOnCreateContextMenuListener((menu, v, menuInfo) -> {
+            listAdapter.onCreateContextMenu(menu, v, menuInfo);
+            FeedItem pressed = listAdapter.getLongPressedItem();
+            if (pressed != null && !listAdapter.inActionMode()) {
+                menu.add(Menu.NONE, Menu.NONE, Menu.NONE, R.string.playlist_open_podcast)
+                        .setOnMenuItemClickListener(menuItem -> {
+                            openPodcast(pressed);
+                            return true;
+                        });
+            }
+        });
         if (isManual() && !preview && item != null) {
             bindManualRow(holder, item);
         } else {
@@ -324,6 +339,15 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
         }
         boolean justAdded = item != null && justAddedIds.contains(item.getId());
         holder.itemView.setForeground(justAdded ? new ColorDrawable(JUST_ADDED_COLOR) : null);
+    }
+
+    private void openPodcast(@NonNull FeedItem item) {
+        if (item.getFeed() != null && item.getFeed().getState() == Feed.STATE_NOT_SUBSCRIBED) {
+            startActivity(new OnlineFeedviewActivityStarter(requireContext(), item.getFeed().getDownloadUrl())
+                    .getIntent());
+        } else {
+            ((MainActivity) requireActivity()).loadChildFragment(FeedItemlistFragment.newInstance(item.getFeedId()));
+        }
     }
 
     private void bindManualRow(@NonNull EpisodeItemViewHolder holder, @NonNull FeedItem item) {
