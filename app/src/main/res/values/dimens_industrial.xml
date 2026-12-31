@@ -3,7 +3,8 @@
     <dimen name="industrial_play_size">92dp</dimen>
     <dimen name="industrial_play_padding">31dp</dimen>
     <dimen name="industrial_skip_size">64dp</dimen>
-    <dimen name="industrial_skip_offset">18dp</dimen>
+    <dimen name="industrial_skip_offset">20dp</dimen>
+    <dimen name="industrial_skip_number_offset">13dp</dimen>
     <dimen name="industrial_small_size">44dp</dimen>
     <dimen name="industrial_small_padding">11dp</dimen>
 </resources>

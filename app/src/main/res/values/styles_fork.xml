@@ -18,6 +18,7 @@
         <item name="action_icon_color">@color/industrial_ink_silver</item>
         <item name="colorPrimary">@color/industrial_accent_silver</item>
         <item name="colorAccent">@color/industrial_accent_silver</item>
+        <item name="seek_background">@color/industrial_seek_silver</item>
     </style>
 
     <style name="ThemeOverlay.Castlist.Industrial.Black" parent="">
@@ -29,5 +30,6 @@
         <item name="action_icon_color">@color/industrial_ink_black</item>
         <item name="colorPrimary">@color/industrial_accent_black</item>
         <item name="colorAccent">@color/industrial_accent_black</item>
+        <item name="seek_background">@color/industrial_seek_black</item>
     </style>
 </resources>
