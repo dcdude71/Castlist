@@ -37,6 +37,22 @@ Each rule says which episodes of one podcast go into the playlist:
 
 If a podcast has an [episode filter](episode-filter.md), the rule only picks episodes that pass it. "3 most recent" then means the 3 most recent episodes that pass the filter.
 
+### Episode order
+
+By default a smart playlist plays podcast by podcast: all episodes of the first rule, then all of the second, and so on. In the playlist's menu (⋮), **Episode order** changes that:
+
+| Choice | What plays first |
+|---|---|
+| **Podcast by podcast** (default) | The podcasts in the order of the rules, each with its own play order |
+| **By day, oldest first** | The oldest day of every podcast, then the next day |
+| **By day, newest first** | The latest day of every podcast, then the day before |
+
+- Episodes from the same day follow the order of your rules, whatever time they came out. Several episodes of one podcast on the same day follow the direction you chose.
+- **Priority** still comes first: everything with priority 1 plays before priority 2, and the days are sorted within each priority.
+- The rules still decide *which* episodes are in the playlist. Only the order changes. The rules' own **Play order** is not used while the playlist is sorted by day.
+
+For example, three daily news podcasts A, B and C with "3 most recent" each play as A, B, C from Monday, then A, B, C from Tuesday, then A, B, C from Wednesday.
+
 ### Examples
 
 - **Morning news:** the 2 most recent episodes of a news podcast (priority 1), then the most recent episode of a second news podcast (priority 1), then the next unplayed episode of a history series you are catching up on (priority 2).

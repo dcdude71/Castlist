@@ -12,6 +12,10 @@ _Avoid_: List, smart list
 One podcast's contribution to a smart Playlist: how many episodes, picked from which end, in which play order, with which episode filter.
 _Avoid_: Condition, source
 
+**Episode order**:
+How a smart Playlist arranges the episodes its Rules picked: podcast by podcast, or by day. Priority always comes first.
+_Avoid_: Sort (that is a one-time action on a manual Playlist), play order (that belongs to a Rule)
+
 **Playlist catalog**:
 The single authority on what each Playlist contains right now, and its summary.
 _Avoid_: Playlist reader, playlist cache

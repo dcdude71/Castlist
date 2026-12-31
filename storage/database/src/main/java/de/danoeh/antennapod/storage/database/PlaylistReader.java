@@ -223,7 +223,9 @@ final class PlaylistReader {
         }
         Playlist playlist = getPlaylist(playlistId);
         boolean downloadedOnly = playlist != null && playlist.isDownloadedOnly();
-        return getEpisodes(rules, excludedOldestIds, loadFeeds(), downloadedOnly);
+        Playlist.EpisodeOrder order = playlist != null
+                ? playlist.getEpisodeOrder() : Playlist.EpisodeOrder.BY_PODCAST;
+        return getEpisodes(rules, order, excludedOldestIds, loadFeeds(), downloadedOnly, true);
     }
 
     @NonNull
@@ -241,7 +243,8 @@ final class PlaylistReader {
         Playlist playlist = getPlaylist(playlistId);
         boolean downloadedOnly = playlist != null && playlist.isDownloadedOnly();
         Map<Long, Feed> feeds = loadFeeds();
-        int unfiltered = getEpisodes(rules, Collections.emptySet(), feeds, downloadedOnly, false).size();
+        int unfiltered = getEpisodes(rules, Playlist.EpisodeOrder.BY_PODCAST,
+                Collections.emptySet(), feeds, downloadedOnly, false).size();
         return Math.max(0, unfiltered - getEpisodes(rules, Collections.emptySet(), feeds, downloadedOnly).size());
     }
 
@@ -261,18 +264,19 @@ final class PlaylistReader {
                                               @NonNull final Set<Long> excludedOldestIds,
                                               @NonNull final Map<Long, Feed> feeds,
                                               final boolean downloadedOnly) {
-        return getEpisodes(rules, excludedOldestIds, feeds, downloadedOnly, true);
+        return getEpisodes(rules, Playlist.EpisodeOrder.BY_PODCAST, excludedOldestIds, feeds, downloadedOnly, true);
     }
 
     @NonNull
     private static List<FeedItem> getEpisodes(@NonNull List<PlaylistRule> rules,
+                                              @NonNull Playlist.EpisodeOrder order,
                                               @NonNull final Set<Long> excludedOldestIds,
                                               @NonNull final Map<Long, Feed> feeds,
                                               final boolean downloadedOnly, final boolean applyFilters) {
         if (rules.isEmpty()) {
             return new ArrayList<>();
         }
-        return PlaylistEngine.computeEpisodes(rules, new PlaylistEngine.EpisodeSource() {
+        return PlaylistEngine.computeEpisodes(rules, order, new PlaylistEngine.EpisodeSource() {
             @NonNull
             @Override
             public List<FeedItem> getNewest(long feedId, int limit) {

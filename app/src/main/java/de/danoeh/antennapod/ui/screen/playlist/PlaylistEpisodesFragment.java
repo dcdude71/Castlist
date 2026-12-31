@@ -15,6 +15,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import android.view.Menu;
@@ -223,6 +224,15 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
                         name -> PlaylistWriter.convertToManual(playlistId, name));
             }
             return true;
+        } else if (itemId == R.id.playlist_order_by_podcast) {
+            setEpisodeOrder(item, Playlist.EpisodeOrder.BY_PODCAST);
+            return true;
+        } else if (itemId == R.id.playlist_order_oldest_first) {
+            setEpisodeOrder(item, Playlist.EpisodeOrder.OLDEST_FIRST);
+            return true;
+        } else if (itemId == R.id.playlist_order_newest_first) {
+            setEpisodeOrder(item, Playlist.EpisodeOrder.NEWEST_FIRST);
+            return true;
         } else if (itemId == R.id.playlist_sort_date_old_new) {
             sortEpisodes((a, b) -> Long.compare(pubDate(a), pubDate(b)));
             return true;
@@ -237,6 +247,27 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
             return true;
         }
         return super.onMenuItemClick(item);
+    }
+
+    private void setEpisodeOrder(MenuItem item, Playlist.EpisodeOrder order) {
+        Playlist current = playlist;
+        if (current != null) {
+            current.setEpisodeOrder(order);
+            item.setChecked(true);
+            PlaylistWriter.updatePlaylist(current);
+        }
+    }
+
+    @IdRes
+    private static int getEpisodeOrderItem(Playlist.EpisodeOrder order) {
+        switch (order) {
+            case OLDEST_FIRST:
+                return R.id.playlist_order_oldest_first;
+            case NEWEST_FIRST:
+                return R.id.playlist_order_newest_first;
+            default:
+                return R.id.playlist_order_by_podcast;
+        }
     }
 
     private void playPlaylist() {
@@ -452,6 +483,8 @@ public class PlaylistEpisodesFragment extends EpisodesListFragment
             toolbar.getMenu().findItem(R.id.playlist_downloaded_only).setVisible(!manual);
             toolbar.getMenu().findItem(R.id.playlist_convert_to_manual).setVisible(!manual);
             toolbar.getMenu().findItem(R.id.playlist_sort).setVisible(manual);
+            toolbar.getMenu().findItem(R.id.playlist_episode_order).setVisible(!manual);
+            toolbar.getMenu().findItem(getEpisodeOrderItem(current.getEpisodeOrder())).setChecked(true);
             toolbar.getMenu().findItem(R.id.playlist_keep_played).setVisible(manual);
             toolbar.getMenu().findItem(R.id.playlist_keep_played).setChecked(current.isKeepPlayed());
             toolbar.getMenu().findItem(R.id.playlist_auto_download).setChecked(current.isAutoDownload());

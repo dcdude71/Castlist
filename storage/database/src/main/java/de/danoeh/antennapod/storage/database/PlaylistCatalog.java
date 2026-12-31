@@ -106,6 +106,7 @@ public final class PlaylistCatalog {
         copy.setManual(playlist.isManual());
         copy.setKeepPlayed(playlist.isKeepPlayed());
         copy.setSyncToWatch(playlist.isSyncToWatch());
+        copy.setEpisodeOrder(playlist.getEpisodeOrder());
         return copy;
     }
 

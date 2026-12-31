@@ -217,6 +217,22 @@ public class PlaylistDatabaseTest {
     }
 
     @Test
+    public void testEpisodeOrderIsStoredAndDuplicated() throws Exception {
+        long id = PlaylistWriter.createPlaylist(new Playlist("News")).get();
+        Playlist stored = PlaylistCatalog.getInstance().getPlaylist(id);
+        assertEquals(Playlist.EpisodeOrder.BY_PODCAST, stored.getEpisodeOrder());
+
+        stored.setEpisodeOrder(Playlist.EpisodeOrder.NEWEST_FIRST);
+        PlaylistWriter.updatePlaylist(stored).get();
+        assertEquals(Playlist.EpisodeOrder.NEWEST_FIRST,
+                PlaylistCatalog.getInstance().getPlaylist(id).getEpisodeOrder());
+
+        long copy = PlaylistWriter.duplicatePlaylist(id, "News copy").get();
+        assertEquals(Playlist.EpisodeOrder.NEWEST_FIRST,
+                PlaylistCatalog.getInstance().getPlaylist(copy).getEpisodeOrder());
+    }
+
+    @Test
     public void testManualPlaylistKeepsOrderAndDropsPlayed() throws Exception {
         Feed feed = createFeed(4);
         Playlist manual = new Playlist("Road trip");

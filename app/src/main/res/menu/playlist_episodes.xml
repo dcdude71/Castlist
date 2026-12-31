@@ -36,6 +36,26 @@
     </item>
 
     <item
+        android:id="@+id/playlist_episode_order"
+        android:title="@string/playlist_episode_order"
+        android:visible="false"
+        custom:showAsAction="never">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/playlist_order_by_podcast"
+                    android:title="@string/playlist_order_by_podcast" />
+                <item
+                    android:id="@+id/playlist_order_oldest_first"
+                    android:title="@string/playlist_order_oldest_first" />
+                <item
+                    android:id="@+id/playlist_order_newest_first"
+                    android:title="@string/playlist_order_newest_first" />
+            </group>
+        </menu>
+    </item>
+
+    <item
         android:id="@+id/playlist_keep_played"
         android:checkable="true"
         android:title="@string/playlist_keep_played"

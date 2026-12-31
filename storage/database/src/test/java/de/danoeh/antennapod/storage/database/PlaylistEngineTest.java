@@ -6,13 +6,16 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import de.danoeh.antennapod.model.feed.FeedItem;
+import de.danoeh.antennapod.model.playlist.Playlist;
 import de.danoeh.antennapod.model.playlist.PlaylistRule;
 
 import static org.junit.Assert.assertEquals;
@@ -122,6 +125,64 @@ public class PlaylistEngineTest {
     }
 
     @Test
+    public void testByDayFollowsRuleOrderWithinADay() {
+        addDays(FEED_A, 100, 20, 3);
+        addDays(FEED_B, 200, 6, 3);
+        addDays(FEED_C, 300, 12, 3);
+        List<PlaylistRule> rules = new ArrayList<>();
+        rules.add(rule(FEED_A, 3, PlaylistRule.PickFrom.MOST_RECENT, PlaylistRule.PlayOrder.OLDEST_FIRST, 1, 0));
+        rules.add(rule(FEED_B, 3, PlaylistRule.PickFrom.MOST_RECENT, PlaylistRule.PlayOrder.NEWEST_FIRST, 1, 1));
+        rules.add(rule(FEED_C, 3, PlaylistRule.PickFrom.MOST_RECENT, PlaylistRule.PlayOrder.OLDEST_FIRST, 1, 2));
+
+        assertEquals(List.of(100L, 200L, 300L, 101L, 201L, 301L, 102L, 202L, 302L),
+                ids(PlaylistEngine.computeEpisodes(rules, Playlist.EpisodeOrder.OLDEST_FIRST, source)));
+        assertEquals(List.of(102L, 202L, 302L, 101L, 201L, 301L, 100L, 200L, 300L),
+                ids(PlaylistEngine.computeEpisodes(rules, Playlist.EpisodeOrder.NEWEST_FIRST, source)));
+        assertEquals(List.of(100L, 101L, 102L, 202L, 201L, 200L, 300L, 301L, 302L),
+                ids(PlaylistEngine.computeEpisodes(rules, Playlist.EpisodeOrder.BY_PODCAST, source)));
+    }
+
+    @Test
+    public void testByDayKeepsPriorities() {
+        addDays(FEED_A, 100, 8, 2);
+        addDays(FEED_B, 200, 8, 2);
+        addDays(FEED_C, 300, 8, 2);
+        List<PlaylistRule> rules = new ArrayList<>();
+        rules.add(rule(FEED_A, 0, PlaylistRule.PickFrom.MOST_RECENT, PlaylistRule.PlayOrder.OLDEST_FIRST, 2, 0));
+        rules.add(rule(FEED_B, 0, PlaylistRule.PickFrom.MOST_RECENT, PlaylistRule.PlayOrder.OLDEST_FIRST, 1, 1));
+        rules.add(rule(FEED_C, 0, PlaylistRule.PickFrom.MOST_RECENT, PlaylistRule.PlayOrder.OLDEST_FIRST, 2, 2));
+
+        assertEquals(List.of(200L, 201L, 100L, 300L, 101L, 301L),
+                ids(PlaylistEngine.computeEpisodes(rules, Playlist.EpisodeOrder.OLDEST_FIRST, source)));
+    }
+
+    @Test
+    public void testByDayUsesDirectionWithinOnePodcast() {
+        source.addEpisode(FEED_A, 100, date(1, 8));
+        source.addEpisode(FEED_A, 101, date(1, 18));
+        source.addEpisode(FEED_A, 102, date(2, 8));
+        source.addEpisode(FEED_B, 200, date(1, 7));
+        List<PlaylistRule> rules = new ArrayList<>();
+        rules.add(rule(FEED_A, 0, PlaylistRule.PickFrom.MOST_RECENT, PlaylistRule.PlayOrder.OLDEST_FIRST, 1, 0));
+        rules.add(rule(FEED_B, 0, PlaylistRule.PickFrom.MOST_RECENT, PlaylistRule.PlayOrder.OLDEST_FIRST, 1, 1));
+
+        assertEquals(List.of(102L, 101L, 100L, 200L),
+                ids(PlaylistEngine.computeEpisodes(rules, Playlist.EpisodeOrder.NEWEST_FIRST, source)));
+        assertEquals(List.of(100L, 101L, 200L, 102L),
+                ids(PlaylistEngine.computeEpisodes(rules, Playlist.EpisodeOrder.OLDEST_FIRST, source)));
+    }
+
+    private void addDays(long feedId, long firstId, int hour, int days) {
+        for (int i = 0; i < days; i++) {
+            source.addEpisode(feedId, firstId + i, date(i + 1, hour));
+        }
+    }
+
+    private static Date date(int day, int hour) {
+        return new GregorianCalendar(2026, Calendar.DECEMBER, day, hour, 30).getTime();
+    }
+
+    @Test
     public void testSameEpisodeIsOnlyIncludedOnce() {
         source.addEpisodes(FEED_A, 100, 5);
         List<PlaylistRule> rules = new ArrayList<>();
@@ -163,6 +224,12 @@ public class PlaylistEngineTest {
                 byId.put(id, item);
             }
             episodes.put(feedId, list);
+        }
+
+        void addEpisode(long feedId, long id, Date date) {
+            FeedItem item = new FeedItem(id, "Episode " + id, "guid-" + id, null, date, FeedItem.UNPLAYED, null);
+            episodes.computeIfAbsent(feedId, key -> new ArrayList<>()).add(item);
+            byId.put(id, item);
         }
 
         void setPlayed(long id) {

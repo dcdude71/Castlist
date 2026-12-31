@@ -224,6 +224,10 @@
     <string name="playlist_keep_played">Keep played episodes</string>
     <string name="playlist_play_from_here">Play from here</string>
     <string name="playlist_convert_to_manual">Copy into a manual playlist</string>
+    <string name="playlist_episode_order">Episode order</string>
+    <string name="playlist_order_by_podcast">Podcast by podcast</string>
+    <string name="playlist_order_oldest_first">By day, oldest first</string>
+    <string name="playlist_order_newest_first">By day, newest first</string>
     <string name="playlist_sort">Sort</string>
     <string name="playlist_sort_date_old_new">Date, oldest first</string>
     <string name="playlist_sort_date_new_old">Date, newest first</string>
