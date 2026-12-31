@@ -15,6 +15,7 @@ import org.robolectric.RuntimeEnvironment;
 import java.util.Arrays;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -46,6 +47,16 @@ public class AntennaPodForwardingPlayerTest {
         when(wrappedPlayer.getPlaybackParameters()).thenReturn(new PlaybackParameters(2.0f));
         player.setNextPlaybackSpeed();
         verify(wrappedPlayer).setPlaybackSpeed(1.0f);
+    }
+
+    @Test
+    public void testSetNextPlaybackSpeedIsKeptForNextEpisode() {
+        UserPreferences.setPlaybackSpeedArray(Arrays.asList(1.0f, 1.5f, 2.0f));
+        UserPreferences.setPlaybackSpeed(1.0f);
+
+        when(wrappedPlayer.getPlaybackParameters()).thenReturn(new PlaybackParameters(1.0f));
+        player.setNextPlaybackSpeed();
+        assertEquals(1.5f, UserPreferences.getPlaybackSpeed(), 0.001f);
     }
 
     @Test
