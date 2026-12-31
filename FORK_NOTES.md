@@ -17,6 +17,14 @@ Handoff notes for working on this fork (on any machine, with or without Claude C
 - Upstream's `Checks` and `Copilot Setup Steps` workflows are disabled on the fork (GitHub → Actions; their emulator tests expect upstream's UI). Before a release, run `./gradlew checkstyle lint` plus the module tests locally, and upstream's XML formatter on layouts: `find . -wholename "*/res/layout/*.xml" | xargs java -jar android-xml-formatter.jar` (1.1.0, from github.com/ByteHamster/android-xml-formatter); it must leave no diff.
 - Commit as `dcdude71 <dcdude71@users.noreply.github.com>` (set with `git config user.name/user.email` in this repo), never under a real name.
 
+## Upstream sync 2026-12-31 (develop, after 3.13)
+Rebased on upstream `develop` at 0c6697b26 (39 new commits, no new upstream release). Notes for next time:
+- Upstream split `Media3PlaybackService` up: `AntennaPodForwardingPlayer`, `VolumeController`, `PlayableUtils.updateDatabaseAfterPlayback`. The fork's hooks stay in the service, except saving the speed picked in Android Auto, which is now in `AntennaPodForwardingPlayer.setNextPlaybackSpeed`.
+- Upstream removed "Open podcast" (#9041). Castlist keeps it: one commit that reverts theirs.
+- The watch app now has upstream's episode downloads (`wearos.download`, no playback yet) next to Castlist's playlists (`wearos.offline`).
+- `strings.xml` is identical to upstream since this sync (#27). Renamed strings are overrides in `app/src/main/res/values/strings_castlist.xml`; the watch app does not use any of them.
+- `:storage:database` needs `:ui:app-start-intent` for `PlaylistCatalog`; upstream dropped that dependency.
+
 ## Upstream sync 2026-12-01 (3.13)
 Released in v0.11.5 (the sync branch replaced `develop` and was deleted). The fork rebased on upstream `develop` (31 new commits, incl. removal of the old `PlaybackService`, `Playable`, `RemoteMedia` and the unified audio/video player #8840), plus the 3.13.0 release-branch fixes cherry-picked with `-x` (#8884-#8892). Fork code adapted in one commit (`FeedMedia` instead of `Playable`, `PlaybackServiceStarter` without `callEvenIfRunning`, three-state `PlayerStatus`). Phone-tested 2026-12-01 (playDebug on the Pixel): playlist transitions incl. screen off and continuing into the next playlist, Next, car player (task, Next episode, ✕, Back), per-podcast skip forward (player, car, media keys), playlist widget; the release build was smoke-tested too. Not tested: watch, Android Auto. 3.13.0 obfuscates fields of app classes in release builds; fork code does not use reflection or Gson on its own classes.
 
