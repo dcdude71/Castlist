@@ -1,0 +1,2 @@
+- New player style "Industrial": metal body, engraved lettering and a time scale, silver or black with your theme (Settings, Castlist features, Player style)
+- Smart playlists: new "Episode order" in the playlist menu. Play podcast by podcast, or day by day with the oldest or newest first
