@@ -19,6 +19,7 @@ dependencies {
     implementation project(':net:sync:service-interface')
     implementation project(':storage:preferences')
     implementation project(':system')
+    implementation project(':ui:app-start-intent')
 
     annotationProcessor libs.androidx.annotation
     implementation libs.androidx.core
