@@ -42,7 +42,7 @@ final class IndustrialDrawables {
             int[] colors = dark ? black : silver;
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.BLACK);
-            paint.setShader(new LinearGradient(0, top, 0, bottom, colors[0], colors[1], Shader.TileMode.CLAMP));
+            paint.setShader(new LinearGradient(0, top, 0, bottom, colors, null, Shader.TileMode.CLAMP));
         }
 
         void circle(Canvas canvas, float x, float y, float radius, @ColorInt int[] silver, @ColorInt int[] black) {
@@ -73,21 +73,45 @@ final class IndustrialDrawables {
     }
 
     static final class Body extends Part {
-        Body(boolean dark, float density) {
+        private static final float DEFAULT_FADE_START = 0.8f;
+
+        @ColorInt
+        private final int bottomColor;
+        private float fadeStart = DEFAULT_FADE_START;
+
+        Body(boolean dark, float density, @ColorInt int bottomColor) {
             super(dark, density);
+            this.bottomColor = bottomColor;
+        }
+
+        void setFadeStart(float fadeStart) {
+            float limited = Math.max(0.3f, Math.min(0.95f, fadeStart));
+            if (limited != this.fadeStart) {
+                this.fadeStart = limited;
+                invalidateSelf();
+            }
         }
 
         @Override
         public void draw(@NonNull Canvas canvas) {
             fill(getBounds().top, getBounds().bottom, new int[]{0xFFF1F2F4, 0xFFC3C7CC},
                     new int[]{0xFF38383B, 0xFF1B1B1D});
+            if (!dark) {
+                paint.setShader(new LinearGradient(0, getBounds().top, 0, getBounds().bottom,
+                        new int[]{0xFFF1F2F4, 0xFFCDD0D5, 0xFFD6D9DD, bottomColor},
+                        new float[]{0, fadeStart - 0.04f, fadeStart + (1 - fadeStart) * 0.45f, 1},
+                        Shader.TileMode.CLAMP));
+            }
             canvas.drawRect(getBounds(), paint);
         }
     }
 
     static final class FlushButton extends Part {
-        FlushButton(boolean dark, float density) {
+        private final boolean onFade;
+
+        FlushButton(boolean dark, float density, boolean onFade) {
             super(dark, density);
+            this.onFade = onFade;
         }
 
         @Override
@@ -95,11 +119,24 @@ final class IndustrialDrawables {
             float x = getBounds().exactCenterX();
             float y = getBounds().exactCenterY();
             float radius = Math.min(getBounds().width(), getBounds().height()) / 2f - density;
+            if (onFade && !dark) {
+                drawDish(canvas, x, y, radius);
+                return;
+            }
             fill(0x1AFFFFFF, 0x30000000);
             canvas.drawCircle(x, y, radius, paint);
             ring(canvas, x, y, radius, 1.6f, new int[]{0xFF767B81, 0xFFFFFFFF}, new int[]{0xFF050506, 0xFF77777B});
             ring(canvas, x, y, radius - 1.6f * density, 1, new int[]{0xFFEEF0F2, 0xFFA9AEB4},
                     new int[]{0xFF3E3E41, 0xFF1A1A1B});
+        }
+
+        private void drawDish(Canvas canvas, float x, float y, float radius) {
+            int[] dish = {0xFFC3C7CD, 0xFFDFE2E6, 0xFFF6F7F9};
+            int[] rim = {0xFF6F747A, 0xFFA4A9AF, 0xFFCFD3D8};
+            int[] innerRim = {0xFFA9AEB4, 0xFFFFFFFF};
+            circle(canvas, x, y, radius, dish, dish);
+            ring(canvas, x, y, radius, 1.6f, rim, rim);
+            ring(canvas, x, y, radius - 1.6f * density, 1, innerRim, innerRim);
         }
     }
 

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Looper;
@@ -28,6 +29,7 @@ import org.robolectric.annotation.GraphicsMode;
 
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.databinding.CoverFragmentBinding;
+import de.danoeh.antennapod.ui.common.ThemeUtils;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -120,6 +122,20 @@ public class IndustrialStyleTest {
         assertButtonsVisible(createPlayer(true), 2076, 1880, "open-silver");
         startActivity(R.style.Theme_AntennaPod_Dark);
         assertButtonsVisible(createPlayer(true), 2076, 1880, "open-black");
+    }
+
+    @Test
+    public void testSilverFadesIntoBottomBar() {
+        View root = createPlayer(false);
+        layout(root, 1080, 2150);
+        Bitmap bitmap = Bitmap.createBitmap(1080, 2150, Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(bitmap));
+        int bar = ThemeUtils.getColorFromAttr(activity, R.attr.colorSurfaceContainer);
+        int bottom = bitmap.getPixel(5, 2149);
+        assertEquals(Color.red(bar), Color.red(bottom), 2);
+        assertEquals(Color.green(bar), Color.green(bottom), 2);
+        assertEquals(Color.blue(bar), Color.blue(bottom), 2);
+        assertTrue(Color.red(bitmap.getPixel(5, 1700)) < Color.red(bottom) - 20);
     }
 
     private View createPlayer(boolean wide) {
