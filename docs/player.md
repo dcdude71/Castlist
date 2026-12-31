@@ -35,6 +35,8 @@ Settings → Castlist features → **Player style → Industrial** gives the pla
 - The artwork sits in a metal frame and dims while playback is paused.
 - The show notes have their own window: a page below the artwork, or beside the player on big screens.
 
+![Industrial in silver on a phone, and in black on an open foldable](images/player-industrial.png)
+
 ### AntennaPod's player
 
 Prefer AntennaPod's original player? Switch any time in Settings → Castlist features → **Player style → AntennaPod**. The background and tint settings belong to the Castlist style, so they're hidden while another style is selected.

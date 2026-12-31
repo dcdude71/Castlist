@@ -41,6 +41,7 @@ Settings → Castlist features (`preferences_castlist.xml`, `CastlistPreferences
 Since v0.14.0, third value of `prefPlayerStyle` (`industrial`). `isModern` is true for it, so it shares the Castlist player's layout ids, `PlayerLayout` (wide, tabletop) and buttons.
 - Code: `IndustrialStyle` (setup), `IndustrialDrawables` (metal parts), `IndustrialText` (engraved font, title size), `IndustrialSeekBar`, layout `audioplayer_fragment_industrial.xml`. Colours come from the theme overlays `ThemeOverlay.Castlist.Industrial.*`, applied by `PlayerStyle.wrapInflater`. It has no `playerBackground` view, so `PlayerBackground` stays off.
 - Font: `res/font/industrial_*.ttf`, built from our own strokes by `scripts/build_industrial_font.py` (command in the file). When adding letters there, also add them to `IndustrialText`.
+- The silver body fades from the play button down into the bottom bar's colour (`colorSurfaceContainer`), so upstream's bar stays untouched; the small buttons on the fade are drawn as dishes (`FlushButton.onFade`).
 - No camera brand names or logos in the app: it is public.
 
 ## Rule-based playlists
