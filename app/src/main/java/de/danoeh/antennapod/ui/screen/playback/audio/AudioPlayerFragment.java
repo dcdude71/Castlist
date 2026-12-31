@@ -108,7 +108,7 @@ public class AudioPlayerFragment extends Fragment implements
 
     private FeedMedia currentMedia;
     private volatile int skipForwardSeconds;
-    private boolean modernStyle;
+    private String playerStyle;
     private Disposable disposable;
     private boolean showTimeLeft;
     private boolean seekedToChapterStart = false;
@@ -119,8 +119,9 @@ public class AudioPlayerFragment extends Fragment implements
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
-        modernStyle = PlayerStyle.isModern(requireContext());
-        View root = inflater.inflate(PlayerStyle.getPlayerLayout(modernStyle), container, false);
+        playerStyle = PlayerStyle.getStyle(requireContext());
+        View root = PlayerStyle.wrapInflater(inflater)
+                .inflate(PlayerStyle.getPlayerLayout(playerStyle), container, false);
         root.setOnTouchListener((v, event) -> true); // Avoid clicks going through player to fragments below
         toolbar = root.findViewById(R.id.toolbar);
         toolbar.setTitle("");
@@ -366,7 +367,7 @@ public class AudioPlayerFragment extends Fragment implements
         loadMediaInfo();
         EventBus.getDefault().register(this);
         txtvRev.setText(NumberFormat.getInstance().format(UserPreferences.getRewindSecs()));
-        if (modernStyle != PlayerStyle.isModern(requireContext())) {
+        if (!playerStyle.equals(PlayerStyle.getStyle(requireContext()))) {
             requireActivity().recreate();
         }
         PlayerStyle.onStart(this);

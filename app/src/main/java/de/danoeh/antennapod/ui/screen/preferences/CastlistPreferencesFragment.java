@@ -19,7 +19,7 @@ import de.danoeh.antennapod.ui.screen.watch.WatchSyncSettings;
 
 public class CastlistPreferencesFragment extends AnimatedPreferenceFragment {
     private static final String PREF_PLAYER_STYLE = "prefPlayerStyle";
-    private static final String STYLE_CLASSIC = "classic";
+    private static final String STYLE_MODERN = "modern";
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -55,7 +55,7 @@ public class CastlistPreferencesFragment extends AnimatedPreferenceFragment {
 
     /** Background and tint only exist in the Castlist player style. */
     private void updatePlayerOptions(String style) {
-        boolean castlistStyle = !STYLE_CLASSIC.equals(style);
+        boolean castlistStyle = STYLE_MODERN.equals(style);
         for (String key : new String[] {"prefPlayerBackground", "prefPlayerTint"}) {
             Preference preference = findPreference(key);
             if (preference != null) {

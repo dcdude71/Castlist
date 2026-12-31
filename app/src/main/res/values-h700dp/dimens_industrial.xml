@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="industrial_play_size">124dp</dimen>
+    <dimen name="industrial_play_padding">42dp</dimen>
+    <dimen name="industrial_skip_size">76dp</dimen>
+    <dimen name="industrial_skip_offset">22dp</dimen>
+    <dimen name="industrial_small_size">50dp</dimen>
+    <dimen name="industrial_small_padding">13dp</dimen>
+</resources>

@@ -95,7 +95,7 @@ public class CoverFragment extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        viewBinding = CoverFragmentBinding.inflate(inflater);
+        viewBinding = CoverFragmentBinding.inflate(PlayerStyle.wrapInflater(inflater));
         viewBinding.imgvCover.setOnClickListener(v -> {
             if (PlaybackServiceInterface.isPlaying) {
                 PlaybackController.bindToMedia3Service(getActivity(), MediaController::pause);
@@ -172,6 +172,7 @@ public class CoverFragment extends Fragment {
         viewBinding.txtvPodcastTitle.setOnLongClickListener(v -> copyText(media.getFeedTitle()));
         viewBinding.txtvEpisodeTitle.setText(media.getEpisodeTitle());
         PlaylistLine.update(viewBinding);
+        PlayerStyle.updateCover(viewBinding);
         viewBinding.txtvEpisodeTitle.setOnLongClickListener(v -> copyText(media.getEpisodeTitle()));
         viewBinding.txtvEpisodeTitle.setOnClickListener(v -> {
             int lines = viewBinding.txtvEpisodeTitle.getLineCount();
@@ -448,7 +449,7 @@ public class CoverFragment extends Fragment {
         RequestOptions options = new RequestOptions()
                 .dontAnimate()
                 .transform(new FitCenter(),
-                        new RoundedCorners((int) (16 * getResources().getDisplayMetrics().density)));
+                        new RoundedCorners(PlayerStyle.getCoverRadius(requireContext())));
 
         RequestBuilder<Drawable> cover = Glide.with(this)
                 .load(media.getImageLocation())

@@ -113,6 +113,7 @@ final class PlayerBackground {
 
     static void setup(@NonNull AudioPlayerFragment fragment, @NonNull View root) {
         if (root.findViewById(R.id.playerBackground) == null) {
+            current = new WeakReference<>(null);
             return;
         }
         PlayerBackground background = new PlayerBackground(fragment, root);

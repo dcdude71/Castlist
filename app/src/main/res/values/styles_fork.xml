@@ -8,4 +8,26 @@
         <item name="android:textAppearance">@style/TextAppearance.Material3.TitleSmall</item>
         <item name="android:textColor">?attr/colorPrimary</item>
     </style>
+
+    <style name="ThemeOverlay.Castlist.Industrial.Silver" parent="">
+        <item name="android:textColorPrimary">@color/industrial_ink_silver</item>
+        <item name="android:textColorSecondary">@color/industrial_grey_silver</item>
+        <item name="colorOnSurface">@color/industrial_ink_silver</item>
+        <item name="colorOnSurfaceVariant">@color/industrial_grey_silver</item>
+        <item name="colorControlNormal">@color/industrial_ink_silver</item>
+        <item name="action_icon_color">@color/industrial_ink_silver</item>
+        <item name="colorPrimary">@color/industrial_accent_silver</item>
+        <item name="colorAccent">@color/industrial_accent_silver</item>
+    </style>
+
+    <style name="ThemeOverlay.Castlist.Industrial.Black" parent="">
+        <item name="android:textColorPrimary">@color/industrial_ink_black</item>
+        <item name="android:textColorSecondary">@color/industrial_grey_black</item>
+        <item name="colorOnSurface">@color/industrial_ink_black</item>
+        <item name="colorOnSurfaceVariant">@color/industrial_grey_black</item>
+        <item name="colorControlNormal">@color/industrial_ink_black</item>
+        <item name="action_icon_color">@color/industrial_ink_black</item>
+        <item name="colorPrimary">@color/industrial_accent_black</item>
+        <item name="colorAccent">@color/industrial_accent_black</item>
+    </style>
 </resources>

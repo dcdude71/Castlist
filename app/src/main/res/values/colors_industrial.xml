@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="industrial_symbol">#1A1A1B</color>
+    <color name="industrial_marker">#E2231A</color>
+    <color name="industrial_ink_silver">#1A1A1B</color>
+    <color name="industrial_ink_black">#E9E8E3</color>
+    <color name="industrial_accent_silver">#C01016</color>
+    <color name="industrial_accent_black">#F5A81C</color>
+    <color name="industrial_grey_silver">#494C51</color>
+    <color name="industrial_grey_black">#A9A8A4</color>
+</resources>

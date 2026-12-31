@@ -5,6 +5,7 @@ import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
@@ -23,6 +24,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.databinding.CoverFragmentBinding;
 import de.danoeh.antennapod.event.playback.SleepTimerUpdatedEvent;
+import de.danoeh.antennapod.playback.service.PlaybackServiceInterface;
 import de.danoeh.antennapod.storage.preferences.SleepTimerPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerType;
 import de.danoeh.antennapod.ui.common.Converter;
@@ -31,6 +33,8 @@ import de.danoeh.antennapod.ui.screen.playback.SleepTimerDialog;
 
 public final class PlayerStyle {
     public static final String PREF_PLAYER_STYLE = "prefPlayerStyle";
+    static final String STYLE_MODERN = "modern";
+    static final String STYLE_INDUSTRIAL = "industrial";
     private static final String STYLE_CLASSIC = "classic";
     private static final int MAX_COVER_SIZE_DP = 260;
     private static final int COVER_CORNER_RADIUS_DP = 16;
@@ -40,13 +44,55 @@ public final class PlayerStyle {
     }
 
     public static boolean isModern(@NonNull Context context) {
-        return !STYLE_CLASSIC.equals(PreferenceManager.getDefaultSharedPreferences(context)
-                .getString(PREF_PLAYER_STYLE, "modern"));
+        return !STYLE_CLASSIC.equals(getStyle(context));
+    }
+
+    static boolean isIndustrial(@NonNull Context context) {
+        return STYLE_INDUSTRIAL.equals(getStyle(context));
+    }
+
+    @NonNull
+    static String getStyle(@NonNull Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_PLAYER_STYLE, STYLE_MODERN);
+    }
+
+    @NonNull
+    static LayoutInflater wrapInflater(@NonNull LayoutInflater inflater) {
+        return isIndustrial(inflater.getContext())
+                ? inflater.cloneInContext(wrapContext(inflater.getContext())) : inflater;
+    }
+
+    @NonNull
+    static Context wrapContext(@NonNull Context context) {
+        return isIndustrial(context) ? IndustrialStyle.wrap(context) : context;
+    }
+
+    static void styleDescription(@NonNull View root) {
+        if (isIndustrial(root.getContext())) {
+            IndustrialStyle.styleDescription(root);
+        }
+    }
+
+    static void updateCover(@NonNull CoverFragmentBinding binding) {
+        if (isIndustrial(binding.getRoot().getContext())) {
+            IndustrialStyle.updateCover(binding, PlaybackServiceInterface.isPlaying);
+        }
+    }
+
+    static int getCoverRadius(@NonNull Context context) {
+        return dp(context, isIndustrial(context) ? IndustrialStyle.COVER_CORNER_RADIUS_DP : COVER_CORNER_RADIUS_DP);
     }
 
     @LayoutRes
-    static int getPlayerLayout(boolean modern) {
-        return modern ? R.layout.audioplayer_fragment_modern : R.layout.audioplayer_fragment;
+    static int getPlayerLayout(@NonNull String style) {
+        switch (style) {
+            case STYLE_CLASSIC:
+                return R.layout.audioplayer_fragment;
+            case STYLE_INDUSTRIAL:
+                return R.layout.audioplayer_fragment_industrial;
+            default:
+                return R.layout.audioplayer_fragment_modern;
+        }
     }
 
     static void setupPlayer(@NonNull AudioPlayerFragment fragment, @NonNull View root) {
@@ -61,6 +107,9 @@ public final class PlayerStyle {
         root.findViewById(R.id.butShownotes).setOnClickListener(v ->
                 fragment.scrollToPage(AudioPlayerFragment.POS_DESCRIPTION, true));
         hideToolbarSleepTimer(root.findViewById(R.id.toolbar));
+        if (isIndustrial(root.getContext())) {
+            IndustrialStyle.setupPlayer(root);
+        }
     }
 
     static void onSleepTimerUpdate(@Nullable View root, @NonNull SleepTimerUpdatedEvent event) {
@@ -145,6 +194,10 @@ public final class PlayerStyle {
 
     static void styleCover(@NonNull CoverFragmentBinding binding) {
         Context context = binding.getRoot().getContext();
+        if (isIndustrial(context)) {
+            IndustrialStyle.styleCover(binding);
+            return;
+        }
         ConstraintLayout.LayoutParams coverParams =
                 (ConstraintLayout.LayoutParams) binding.imgvCover.getLayoutParams();
         coverParams.matchConstraintMaxWidth = dp(context, MAX_COVER_SIZE_DP);

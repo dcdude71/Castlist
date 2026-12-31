@@ -25,6 +25,18 @@ Settings → Castlist features → **Player background** picks how the player ta
 
 **Tint controls with cover colour** (on by default) gives the play button and progress bar a colour from the artwork. When that colour would be hard to see, the player lightens or darkens it, or falls back to the app's accent colour.
 
-Prefer AntennaPod's original player? Switch any time in Settings → Castlist features → **Player style → AntennaPod**. The background and tint settings belong to the Castlist player, so they're hidden while the AntennaPod style is selected.
+### Industrial
+
+Settings → Castlist features → **Player style → Industrial** gives the player a metal body, silver with the light theme and black with the dark theme. The controls and what they do stay the same:
+
+- The progress bar is a time scale with a red marker. Drag the marker to move through the episode; small triangles above the scale mark where chapters start.
+- Titles are in engraved capitals. Titles in other alphabets, such as Cyrillic or Japanese, use the normal font.
+- Long titles get smaller so that more of them fits.
+- The artwork sits in a metal frame and dims while playback is paused.
+- The show notes have their own window: a page below the artwork, or beside the player on big screens.
+
+### AntennaPod's player
+
+Prefer AntennaPod's original player? Switch any time in Settings → Castlist features → **Player style → AntennaPod**. The background and tint settings belong to the Castlist style, so they're hidden while another style is selected.
 
 On big screens and foldables the player rearranges itself; see [Foldables and big screens](foldables.md).

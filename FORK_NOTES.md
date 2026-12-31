@@ -14,7 +14,7 @@ Handoff notes for working on this fork (on any machine, with or without Claude C
 - Releases: push a `v*` tag and `.github/workflows/fork-release.yml` builds and signs the APK. The keystore and passwords are GitHub secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), so nothing needs to be copied between machines. A tag with a dash (`v0.7.0-beta.1`) is published as a GitHub pre-release; Obtainium users get it only with "Include prereleases" on.
 - If a tag push doesn't start the release build (happened with v0.7.1, published from a local build), push the tag anyway, then start it by hand: GitHub → Actions → Fork Release → Run workflow, entering the tag. Or from the command line: `gh workflow run fork-release.yml -R dcdude71/Castlist -f tag=v0.7.2`. A local build needs `-PforkVersionName` and the signing properties, exactly as in the workflow.
 - `local.properties` and `.idea/` are machine-specific and not committed.
-- Upstream's `Checks` and `Copilot Setup Steps` workflows are disabled on the fork (GitHub → Actions; their emulator tests expect upstream's UI). Before a release, run `./gradlew checkstyle lint` plus the module tests locally, and upstream's XML formatter on layouts: `find . -wholename "*/res/layout/*.xml" | xargs java -jar android-xml-formatter.jar` (1.1.0, from github.com/ByteHamster/android-xml-formatter); it must leave no diff.
+- Upstream's `Checks` workflow runs on every push to `develop`; `BottomNavigationTest` is adapted to Castlist's bottom bar. Before a release, run `./gradlew checkstyle lint` plus the module tests locally, and upstream's XML formatter on layouts: `find . -wholename "*/res/layout/*.xml" | xargs java -jar android-xml-formatter.jar` (1.1.0, from github.com/ByteHamster/android-xml-formatter); it must leave no diff.
 - Commit as `dcdude71 <dcdude71@users.noreply.github.com>` (set with `git config user.name/user.email` in this repo), never under a real name.
 
 ## Upstream sync 2026-12-31 (develop, after 3.13)
@@ -37,11 +37,18 @@ The fork is rebased on upstream regularly, so:
 ## Castlist settings screen
 Settings → Castlist features (`preferences_castlist.xml`, `CastlistPreferencesFragment`) holds the app-wide fork settings: player style, player background, tint controls, playlist end action, episode filter style. The entry is added from `ForkProjectSettings`, just above the Project category; `PreferenceActivity` and the settings search have one-line hooks. Upstream's settings XML files are untouched. Per-podcast skip forward stays in podcast settings and the official-app export in Backup.
 
+## Industrial player style
+Since v0.14.0, third value of `prefPlayerStyle` (`industrial`). `isModern` is true for it, so it shares the Castlist player's layout ids, `PlayerLayout` (wide, tabletop) and buttons.
+- Code: `IndustrialStyle` (setup), `IndustrialDrawables` (metal parts), `IndustrialText` (engraved font, title size), `IndustrialSeekBar`, layout `audioplayer_fragment_industrial.xml`. Colours come from the theme overlays `ThemeOverlay.Castlist.Industrial.*`, applied by `PlayerStyle.wrapInflater`. It has no `playerBackground` view, so `PlayerBackground` stays off.
+- Font: `res/font/industrial_*.ttf`, built from our own strokes by `scripts/build_industrial_font.py` (command in the file). When adding letters there, also add them to `IndustrialText`.
+- No camera brand names or logos in the app: it is public.
+
 ## Rule-based playlists
 Approved design (open to adjustment once used in practice):
 - Playlists exist alongside the untouched queue. No master playlist, no per-podcast default playlist. Two kinds since v0.10.0: smart (rules, below) and manual (see "Manual playlists").
 - Playlist = name + rules + auto-download + show in Android Auto.
 - Rule = podcast, count (0 = all), pick from most recent / oldest, play order oldest / newest first, priority 1-10. Same priority: rule order (drag to reorder).
+- Episode order (since v0.14.0, #39): `Playlists.episode_order`, `Playlist.EpisodeOrder`. By podcast (default) or by day, oldest or newest first. In the day modes priorities still come first; within a day (local time) the rule order counts, and a rule's own play order is ignored.
 - "Most recent N" = the N newest episodes, only the unplayed ones among them (does not walk into the back catalog). "Oldest N" = the next N unplayed.
 - The playlist is recalculated live after each episode. Playing from a playlist never adds to the queue; starting any other episode goes back to the normal queue.
 - Playlist mode starts only from a toolbar play button (30dp icon, `ic_play_30dp`): "Play playlist" on a playlist, or "Play playlists from the top" on the Playlists tab (first playlist with episodes). Episode rows in a playlist have no play button (hidden via the hook `EpisodesListFragment.onEpisodeBound`); to play one episode, go to its podcast. Playing from the episode details page does not start playlist mode.

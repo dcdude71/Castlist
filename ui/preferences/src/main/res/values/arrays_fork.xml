@@ -2,10 +2,12 @@
 <resources>
     <string-array name="player_style_titles">
         <item>@string/player_style_modern</item>
+        <item>@string/player_style_industrial</item>
         <item>@string/player_style_classic</item>
     </string-array>
     <string-array name="player_style_values" translatable="false">
         <item>modern</item>
+        <item>industrial</item>
         <item>classic</item>
     </string-array>
     <string-array name="player_background_titles">

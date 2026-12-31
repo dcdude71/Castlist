@@ -46,7 +46,9 @@ public class ItemDescriptionFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         Log.d(TAG, "Creating view");
-        View root = inflater.inflate(R.layout.item_description_fragment, container, false);
+        View root = PlayerStyle.wrapInflater(inflater)
+                .inflate(R.layout.item_description_fragment, container, false);
+        PlayerStyle.styleDescription(root);
         webvDescription = root.findViewById(R.id.webview);
         webvDescription.setTimecodeSelectedListener(time -> {
             PlaybackController.bindToMedia3Service(getActivity(), controller ->
@@ -106,7 +108,7 @@ public class ItemDescriptionFragment extends Fragment {
             }
             DBReader.loadDescriptionOfFeedItem(media.getItem());
             ShownotesCleaner shownotesCleaner = new ShownotesCleaner(
-                    context, media.getDescription(), media.getDuration());
+                    PlayerStyle.wrapContext(context), media.getDescription(), media.getDuration());
             emitter.onSuccess(shownotesCleaner.processShownotes());
         })
                 .subscribeOn(Schedulers.computation())
