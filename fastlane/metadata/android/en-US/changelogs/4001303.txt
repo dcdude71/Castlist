@@ -1,0 +1,4 @@
+- Includes AntennaPod's latest fixes: several crashes, a possible sync loop, the order of automatic downloads, and "Skip silence" no longer changes for all podcasts by mistake
+- New look for the playback speed and audio controls, and for filter and widget settings
+- Starring an episode shows a small animation
+- "Open podcast" stays in the player and episode menus
