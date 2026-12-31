@@ -14,6 +14,9 @@ import de.danoeh.antennapod.ui.common.R as CommonR
 import de.danoeh.antennapod.wearos.R
 import de.danoeh.antennapod.wearos.composable.ListItem
 
+/** Upstream's episode downloads cannot be played on the watch yet, so Castlist hides them. */
+const val SHOW_UPSTREAM_DOWNLOADS = false
+
 /** Home screen entries for playlists on the watch, shown only once the phone has turned them on. */
 @Composable
 fun WatchMenuItems() {

@@ -21,7 +21,7 @@ Handoff notes for working on this fork (on any machine, with or without Claude C
 Rebased on upstream `develop` at 0c6697b26 (39 new commits, no new upstream release). Notes for next time:
 - Upstream split `Media3PlaybackService` up: `AntennaPodForwardingPlayer`, `VolumeController`, `PlayableUtils.updateDatabaseAfterPlayback`. The fork's hooks stay in the service, except saving the speed picked in Android Auto, which is now in `AntennaPodForwardingPlayer.setNextPlaybackSpeed`.
 - Upstream removed "Open podcast" (#9041). Castlist keeps it: one commit that reverts theirs.
-- The watch app now has upstream's episode downloads (`wearos.download`, no playback yet) next to Castlist's playlists (`wearos.offline`).
+- The watch app now has upstream's episode downloads (`wearos.download`, no playback yet) next to Castlist's playlists (`wearos.offline`). They are hidden (`SHOW_UPSTREAM_DOWNLOADS` in `WatchMenuItems.kt`) until upstream can play them on the watch.
 - `strings.xml` is identical to upstream since this sync (#27). Renamed strings are overrides in `app/src/main/res/values/strings_castlist.xml`; the watch app does not use any of them.
 - `:storage:database` needs `:ui:app-start-intent` for `PlaylistCatalog`; upstream dropped that dependency.
 

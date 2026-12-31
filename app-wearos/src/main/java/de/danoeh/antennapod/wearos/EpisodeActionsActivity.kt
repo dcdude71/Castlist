@@ -38,6 +38,7 @@ import de.danoeh.antennapod.ui.common.DateFormatter
 import de.danoeh.antennapod.ui.common.R as CommonR
 import de.danoeh.antennapod.ui.notifications.R as NotificationsR
 import de.danoeh.antennapod.wearos.composable.ListItem
+import de.danoeh.antennapod.wearos.offline.SHOW_UPSTREAM_DOWNLOADS
 
 class EpisodeActionsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -158,7 +159,7 @@ fun EpisodeActionsScreen(
                     onClick = onOpenOnPhone
                 )
             }
-            if (uiState.download != null || item.media?.downloadUrl != null) {
+            if (SHOW_UPSTREAM_DOWNLOADS && (uiState.download != null || item.media?.downloadUrl != null)) {
                 item {
                     when {
                         uiState.download == null -> ListItem(
