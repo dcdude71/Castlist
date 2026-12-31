@@ -1,0 +1,1 @@
+- Fixed: with many manual playlists, the "Done" button was missing when adding an episode to a playlist
