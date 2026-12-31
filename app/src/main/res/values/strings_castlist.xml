@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingTranslation">
+    <string name="home_welcome_title">Welcome to Castlist!</string>
+    <string name="visit_social_interact_confirm_dialog_title">You are leaving Castlist</string>
+    <string name="delete_local_feed_confirmation_dialog_message">Deleting removes the episode from Castlist and deletes the media file from your device storage. It cannot be downloaded again through Castlist.</string>
+    <string name="no_feed_url_podcast_found_by_search">The suggested podcast did not have an RSS link, Castlist found a podcast that could match</string>
+    <string name="confirm_mobile_download_dialog_message">Downloading over mobile data connection is disabled in the settings. Castlist can download the episode later automatically when Wi-Fi is available.</string>
+    <string name="pref_auto_local_delete_sum">Also delete files added through \"add local folder\". Note that these are not downloaded by Castlist and cannot be re-downloaded</string>
+    <string name="pref_auto_local_delete_dialog_body">Note that for local folders this will remove episodes from Castlist and delete their media files from your device storage. They cannot be downloaded again through Castlist. Enable auto delete?</string>
+    <string name="feed_refresh_sum">Specify an interval at which Castlist looks for new episodes automatically</string>
+    <string name="bottom_navigation_deprecation_warning">Side navigation will be removed in a future update of AntennaPod, which Castlist is based on. AntennaPod is developed by a small group of volunteers, and after maintaining both navigation styles for years, it has become too much overhead. \n\nIf you absolutely rely on side navigation, please disable updates for Castlist.</string>
+    <string name="pref_default_page_sum">Screen that is opened when starting Castlist</string>
+    <string name="antennapod_version">Castlist version</string>
+    <string name="licenses_summary">Castlist uses other great software</string>
+    <string name="database_export_summary">Transfer subscriptions, listened episodes, queue and playlists to Castlist on another device</string>
+    <string name="database_import_summary">Import a Castlist or AntennaPod database from another device</string>
+    <string name="automatic_database_export_summary">Create a backup of the Castlist database every 3 days. Only keep the 5 most recent backups.</string>
+    <string name="import_ok">Please press OK to restart Castlist</string>
+    <string name="import_no_downgrade">This database was exported with a newer version of Castlist or AntennaPod. Your current installation does not yet know how to handle this file.</string>
+    <string name="gpodnet_description">Gpodder.net is an open-source podcast synchronization service that you can install on your own server. Gpodder.net is independent of Castlist and AntennaPod.</string>
+    <string name="synchronization_summary_nextcloud">Gpodder Sync is an open-source Nextcloud app that you can easily install on your own server. Gpodder Sync is independent of Castlist and AntennaPod.</string>
+    <string name="synchronization_provider_chooser_explanation">Devices need a central server to synchronize. Castlist does not offer such a central synchronization server, but allows you to connect with the different types of servers listed below.</string>
+    <string name="synchronization_nextcloud_authenticate_browser">Grant access using the opened web browser and come back to Castlist.</string>
+    <string name="gpodnetauth_device_name_default">Castlist on %1$s</string>
+    <string name="gpodnetauth_finish_descr">Congratulations! Your gpodder.net account is now linked with your device. Castlist will from now on automatically sync subscriptions on your device with your gpodder.net account.</string>
+    <string name="choose_data_directory_message">Please choose the base of your data folder. Castlist will create the appropriate subdirectories.</string>
+    <string name="local_feed_description">This virtual podcast was created by adding a folder to Castlist.</string>
+    <string name="antennapod_echo" translatable="false">Castlist Echo</string>
+    <string name="antennapod_echo_year" translatable="false">Castlist Echo %d</string>
+    <string name="echo_share">My year %d in podcasts. #CastlistEcho</string>
+</resources>

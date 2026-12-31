@@ -17,6 +17,7 @@ Just the bare instructions from the user.
 Do not add any comments to the code you write, but also do not remove comments that are already in the code.
 Whenever you add a user-visible string, add it to `:ui:i18n` so it can be translated. Do not start new strings files anywhere else.
 Only ever edit the English strings file at `ui/i18n/src/main/res/values/strings.xml`. Never modify translated strings files under `values-*/`.
+Castlist exception (ADR-0001): fork strings go in `ui/i18n/src/main/res/values/strings_castlist.xml`, and renamed upstream strings are overridden in `app/src/main/res/values/strings_castlist.xml`. Keep `strings.xml` identical to upstream.
 Never reference the full package name of classes directly in the code, use imports.
 
 # Running and Testing

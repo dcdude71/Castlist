@@ -73,7 +73,7 @@
     <string name="home_continue_empty_text">You can add episodes by downloading them or long-pressing them and selecting \"Add to queue\".</string>
     <string name="home_new_empty_text">New episodes will show up here. You can then decide whether you are interested in them.</string>
     <string name="home_downloads_empty_text">You can download any episode to listen to it offline.</string>
-    <string name="home_welcome_title">Welcome to Castlist!</string>
+    <string name="home_welcome_title">Welcome to AntennaPod!</string>
     <string name="home_welcome_text">You are not subscribed to any podcasts yet. Open the menu to add a podcast.</string>
     <string name="notification_permission_denied">You denied the permission.</string>
     <string name="configure_home">Configure home screen</string>
@@ -303,7 +303,7 @@
     <string name="no_transcript_label">No transcript</string>
     <string name="visit_website_label">Visit website</string>
     <string name="visit_social_interact_label">Show comments</string>
-    <string name="visit_social_interact_confirm_dialog_title">You are leaving Castlist</string>
+    <string name="visit_social_interact_confirm_dialog_title">You are leaving AntennaPod</string>
     <string name="visit_social_interact_confirm_dialog_message">Please make sure that you trust the website \"%1$s\".</string>
     <string name="skip_episode_label">Skip episode</string>
     <string name="reset_playback_position_label">Reset playback position</string>
@@ -312,7 +312,7 @@
         <item quantity="other">%d episode positions reset.</item>
     </plurals>
     <string name="no_items_selected_message">No items selected</string>
-    <string name="delete_local_feed_confirmation_dialog_message">Deleting removes the episode from Castlist and deletes the media file from your device storage. It cannot be downloaded again through Castlist.</string>
+    <string name="delete_local_feed_confirmation_dialog_message">Deleting removes the episode from AntennaPod and deletes the media file from your device storage. It cannot be downloaded again through AntennaPod.</string>
 
     <!-- Download messages and labels -->
     <string name="download_successful">successful</string>
@@ -360,10 +360,10 @@
     <string name="download_type_feed">Feed</string>
     <string name="download_type_media">Media file</string>
     <string name="null_value_podcast_error">The link you tapped does not contain a valid podcast URL. Please verify the link and try again, or search for the podcast manually.</string>
-    <string name="no_feed_url_podcast_found_by_search">The suggested podcast did not have an RSS link, Castlist found a podcast that could match</string>
+    <string name="no_feed_url_podcast_found_by_search">The suggested podcast did not have an RSS link, AntennaPod found a podcast that could match</string>
     <string name="authentication_notification_title">Authentication required</string>
     <string name="confirm_mobile_download_dialog_title">Confirm mobile download</string>
-    <string name="confirm_mobile_download_dialog_message">Downloading over mobile data connection is disabled in the settings. Castlist can download the episode later automatically when Wi-Fi is available.</string>
+    <string name="confirm_mobile_download_dialog_message">Downloading over mobile data connection is disabled in the settings. AntennaPod can download the episode later automatically when Wi-Fi is available.</string>
     <string name="confirm_mobile_download_dialog_message_vpn">- Using a VPN? Your VPN app pretends to be a mobile network (metered connection). If you want this problem fixed, contact the creators of your VPN app.\n- Not using a VPN? Open the Android Wi-Fi settings and change the type of your Wi-Fi to not be metered.</string>
     <string name="confirm_mobile_download_dialog_download_later">Download later</string>
     <string name="confirm_mobile_download_dialog_allow_this_time">Download anyway</string>
@@ -484,8 +484,8 @@
     <string name="pref_auto_delete_title">Automatic deletion</string>
     <string name="pref_auto_delete_sum">Delete episodes after playing or when automatic download needs space</string>
     <string name="pref_auto_local_delete_title">Auto delete from local folders</string>
-    <string name="pref_auto_local_delete_sum">Also delete files added through \"add local folder\". Note that these are not downloaded by Castlist and cannot be re-downloaded</string>
-    <string name="pref_auto_local_delete_dialog_body">Note that for local folders this will remove episodes from Castlist and delete their media files from your device storage. They cannot be downloaded again through Castlist. Enable auto delete?</string>
+    <string name="pref_auto_local_delete_sum">Also delete files added through \"add local folder\". Note that these are not downloaded by AntennaPod and cannot be re-downloaded</string>
+    <string name="pref_auto_local_delete_dialog_body">Note that for local folders this will remove episodes from AntennaPod and delete their media files from your device storage. They cannot be downloaded again through AntennaPod. Enable auto delete?</string>
     <string name="pref_smart_mark_as_played_sum">Mark episodes as played even if less than a certain amount of seconds of playing time is still left</string>
     <string name="pref_smart_mark_as_played_title">Smart mark as played</string>
     <string name="pref_skip_keeps_episodes_sum">Keep episodes when they are skipped</string>
@@ -497,7 +497,7 @@
     <string name="downloads_pref">Downloads</string>
     <string name="downloads_pref_sum">Update interval, Mobile data, Automatic download, Automatic deletion</string>
     <string name="feed_refresh_title">Refresh podcasts</string>
-    <string name="feed_refresh_sum">Specify an interval at which Castlist looks for new episodes automatically</string>
+    <string name="feed_refresh_sum">Specify an interval at which AntennaPod looks for new episodes automatically</string>
     <string name="feed_refresh_never">Never</string>
     <string name="feed_every_hour">Every hour</string>
     <string name="feed_every_2_hours">Every 2 hours</string>
@@ -526,7 +526,7 @@
     <string name="pref_tinted_theme_message">Adapt app colors based on the wallpaper</string>
     <string name="bottom_navigation">Bottom navigation</string>
     <string name="bottom_navigation_summary">Access the most important screens from everywhere, in a single tap</string>
-    <string name="bottom_navigation_deprecation_warning">Side navigation will be removed in a future update of AntennaPod, which Castlist is based on. AntennaPod is developed by a small group of volunteers, and after maintaining both navigation styles for years, it has become too much overhead. \n\nIf you absolutely rely on side navigation, please disable updates for Castlist.</string>
+    <string name="bottom_navigation_deprecation_warning">Unfortunately we have to remove side navigation in a future update. AntennaPod is developed by a small group of volunteers, and after maintaining both navigation styles for years, it has become too much overhead. \n\nIf you absolutely rely on side navigation, please disable updates for AntennaPod in your app store.</string>
     <string name="pref_nav_drawer_items_title">Customize navigation</string>
     <string name="pref_nav_drawer_items_sum">Change which items appear in the navigation drawer or bottom navigation</string>
     <string name="pref_nav_drawer_feed_counter_title">Counter</string>
@@ -592,7 +592,7 @@
     <string name="behavior">Behavior</string>
     <string name="episode_lists">Episode lists</string>
     <string name="pref_default_page">Default page</string>
-    <string name="pref_default_page_sum">Screen that is opened when starting Castlist</string>
+    <string name="pref_default_page_sum">Screen that is opened when starting AntennaPod</string>
     <string name="pref_back_button_opens_drawer">Back button opens drawer</string>
     <string name="pref_back_button_opens_drawer_summary">Pressing the back button on the default page opens the navigation drawer</string>
     <string name="remember_last_page">Remember last page</string>
@@ -632,16 +632,7 @@
 
     <!-- About screen -->
     <string name="about_pref">About</string>
-    <string name="antennapod_version">Castlist version</string>
-    <string name="fork_version">Castlist version</string>
-    <string name="fork_source_code">Source code</string>
-    <string name="fork_notice_title">Castlist</string>
-    <string name="fork_notice_summary">Based on AntennaPod and licensed under the GNU General Public License v3. Source code: github.com/dcdude71/Castlist</string>
-    <string name="fork_guide_title">Castlist guide</string>
-    <string name="fork_guide_summary">Start here for what Castlist adds: playlists, widgets, episode filters, the player and more</string>
-    <string name="fork_documentation_title">AntennaPod documentation</string>
-    <string name="fork_documentation_summary">For everything Castlist shares with AntennaPod: subscriptions, downloads, the queue, sync and backups</string>
-    <string name="fork_report_bug_message">Sorry to hear something isn’t working. This is Castlist, a modified version of AntennaPod, so please report problems on its GitHub page, not to the AntennaPod team. Check there first in case the issue has already been reported.</string>
+    <string name="antennapod_version">AntennaPod version</string>
     <string name="contributors">Contributors</string>
     <string name="contributors_summary">Everyone can help to make AntennaPod better - with code, translations or by helping users in our forum</string>
     <string name="developers">Developers</string>
@@ -649,7 +640,7 @@
     <string name="special_thanks">Special thanks</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="licenses">Licenses</string>
-    <string name="licenses_summary">Castlist uses other great software</string>
+    <string name="licenses_summary">AntennaPod uses other great software</string>
 
     <!-- Search -->
     <string name="search_status_no_results">No results were found</string>
@@ -677,8 +668,8 @@
     <string name="html_export_summary">Show your subscriptions to a friend</string>
     <string name="opml_export_summary">Transfer your subscriptions to another podcast app</string>
     <string name="opml_import_summary">Import your subscriptions from another podcast app</string>
-    <string name="database_export_summary">Transfer subscriptions, listened episodes, queue and playlists to Castlist on another device</string>
-    <string name="database_import_summary">Import a Castlist or AntennaPod database from another device</string>
+    <string name="database_export_summary">Transfer subscriptions, listened episodes and queue to AntennaPod on another device</string>
+    <string name="database_import_summary">Import AntennaPod database from another device</string>
     <string name="opml_import_label">OPML import</string>
     <string name="opml_add_podcast_label">Import podcast list (OPML)</string>
     <string name="opml_reader_error">An error has occurred while reading the file. Make sure that you have actually selected an OPML file and that the file is valid.</string>
@@ -688,11 +679,8 @@
     <string name="opml_export_label">OPML export</string>
     <string name="html_export_label">HTML export</string>
     <string name="database_export_label">Database export</string>
-    <string name="fork_database_export_summary">Back up subscriptions, listened episodes, queue and playlists, to restore in Castlist</string>
-    <string name="fork_official_export_label">Export for official AntennaPod</string>
-    <string name="fork_official_export_summary">Backup for switching back to the official app. Playlists, skip-ad times and advanced episode filters are not included</string>
     <string name="automatic_database_export_label">Automatic database export</string>
-    <string name="automatic_database_export_summary">Create a backup of the Castlist database every 3 days. Only keep the 5 most recent backups.</string>
+    <string name="automatic_database_export_summary">Create a backup of the AntennaPod database every 3 days. Only keep the 5 most recent backups.</string>
     <string name="automatic_database_export_error">Error during automatic database backup</string>
     <string name="database_import_label">Database import</string>
     <string name="database_import_warning">Importing a database will replace all of your current subscriptions and playing history. You should export your current database as a backup. Do you want to replace?</string>
@@ -701,8 +689,8 @@
     <string name="export_success_title">Export successful</string>
     <string name="opml_import_ask_read_permission">Access to external storage is required to read the OPML file</string>
     <string name="successful_import_label">Import successful</string>
-    <string name="import_ok">Please press OK to restart Castlist</string>
-    <string name="import_no_downgrade">This database was exported with a newer version of Castlist or AntennaPod. Your current installation does not yet know how to handle this file.</string>
+    <string name="import_ok">Please press OK to restart AntennaPod</string>
+    <string name="import_no_downgrade">This database was exported with a newer version of AntennaPod. Your current installation does not yet know how to handle this file.</string>
     <string name="import_error_label">Import error</string>
     <string name="favorites_export_label">Favorites export</string>
     <string name="favorites_export_summary">Export saved favorites to file</string>
@@ -757,15 +745,15 @@
     <string name="synchronization_choose_title">Choose synchronization provider</string>
     <string name="synchronization_summary_unchoosen">You can choose from multiple providers to synchronize your subscriptions and episode play state with</string>
     <string name="dialog_choose_sync_service_title">Choose synchronization provider</string>
-    <string name="gpodnet_description">Gpodder.net is an open-source podcast synchronization service that you can install on your own server. Gpodder.net is independent of Castlist and AntennaPod.</string>
-    <string name="synchronization_summary_nextcloud">Gpodder Sync is an open-source Nextcloud app that you can easily install on your own server. Gpodder Sync is independent of Castlist and AntennaPod.</string>
+    <string name="gpodnet_description">Gpodder.net is an open-source podcast synchronization service that you can install on your own server. Gpodder.net is independent of the AntennaPod project.</string>
+    <string name="synchronization_summary_nextcloud">Gpodder Sync is an open-source Nextcloud app that you can easily install on your own server. Gpodder Sync is independent of the AntennaPod project.</string>
     <string name="synchronization_host_explanation">You can pick your own server to synchronize with. When you have identified your preferred synchronization server, please enter its address here.</string>
-    <string name="synchronization_provider_chooser_explanation">Devices need a central server to synchronize. Castlist does not offer such a central synchronization server, but allows you to connect with the different types of servers listed below.</string>
+    <string name="synchronization_provider_chooser_explanation">Devices need a central server to synchronize. AntennaPod does not offer such a central synchronization server, but allows you to connect with the different types of servers listed below.</string>
     <string name="back_label">Back</string>
     <string name="synchronization_more_information">More information</string>
     <string name="synchronization_host_label">Server address</string>
     <string name="proceed_to_login_butLabel">Proceed to login</string>
-    <string name="synchronization_nextcloud_authenticate_browser">Grant access using the opened web browser and come back to Castlist.</string>
+    <string name="synchronization_nextcloud_authenticate_browser">Grant access using the opened web browser and come back to AntennaPod.</string>
     <string name="gpodnetauth_login_butLabel">Login</string>
     <string name="synchronization_credentials_explanation">Please provide the credentials of your account on the synchronization server.</string>
     <string name="gpodnetauth_encryption_warning">Password and data are not encrypted!</string>
@@ -776,10 +764,10 @@
     <string name="synchronization_login_butLabel">Log in</string>
     <string name="synchronization_selectDevice_explanation">Please select the device that you created on the synchronization server or create a new one.</string>
     <string name="gpodnetauth_device_name">Device name</string>
-    <string name="gpodnetauth_device_name_default">Castlist on %1$s</string>
+    <string name="gpodnetauth_device_name_default">AntennaPod on %1$s</string>
     <string name="gpodnetauth_existing_devices">Existing devices</string>
     <string name="gpodnetauth_create_device">Create device</string>
-    <string name="gpodnetauth_finish_descr">Congratulations! Your gpodder.net account is now linked with your device. Castlist will from now on automatically sync subscriptions on your device with your gpodder.net account.</string>
+    <string name="gpodnetauth_finish_descr">Congratulations! Your gpodder.net account is now linked with your device. AntennaPod will from now on automatically sync subscriptions on your device with your gpodder.net account.</string>
     <string name="pref_gpodnet_setlogin_information_title">Change login information</string>
     <string name="pref_gpodnet_setlogin_information_sum">Change the login information for your gpodder.net account.</string>
     <string name="synchronization_sync_changes_title">Synchronize now</string>
@@ -798,7 +786,7 @@
 
     <!-- Directory chooser -->
     <string name="choose_data_directory">Choose data folder</string>
-    <string name="choose_data_directory_message">Please choose the base of your data folder. Castlist will create the appropriate subdirectories.</string>
+    <string name="choose_data_directory_message">Please choose the base of your data folder. AntennaPod will create the appropriate subdirectories.</string>
     <string name="choose_data_directory_available_space">%1$s of %2$s free</string>
 
     <!-- Rating dialog -->
@@ -920,7 +908,7 @@
     <string name="reconnect_local_folder">Reconnect local folder</string>
     <string name="reconnect_local_folder_summary">Risky: only reconnect to the exact same folder. Otherwise, you will lose all your playback state.</string>
     <string name="reconnect_local_folder_warning">In case of permission denials, you can use this to reconnect to the exact same folder. Do not select another folder.</string>
-    <string name="local_feed_description">This virtual podcast was created by adding a folder to Castlist.</string>
+    <string name="local_feed_description">This virtual podcast was created by adding a folder to AntennaPod.</string>
     <string name="unable_to_start_system_file_manager">Unable to start system file manager</string>
 
     <!-- Filter dialog -->
@@ -1014,8 +1002,8 @@
     <string name="pref_parental_control_require_subscribe_sum">Ask for the parental control password when subscribing to new podcasts</string>
 
     <!-- Echo -->
-    <string name="antennapod_echo" translatable="false">Castlist Echo</string>
-    <string name="antennapod_echo_year" translatable="false">Castlist Echo %d</string>
+    <string name="antennapod_echo" translatable="false">AntennaPod Echo</string>
+    <string name="antennapod_echo_year" translatable="false">AntennaPod Echo %d</string>
     <string name="echo_home_header">Review the year</string>
     <string name="echo_home_subtitle">Your top podcasts and stats from the past year. Exclusively on your phone.</string>
 
@@ -1063,7 +1051,7 @@
     <string name="echo_thanks_now_favorite">Now, let\'s take a look at your favorite podcasts…</string>
 
     <string name="echo_share_heading">My favorite podcasts</string>
-    <string name="echo_share">My year %d in podcasts. #CastlistEcho</string>
+    <string name="echo_share">My year %d in podcasts. #AntennaPodEcho</string>
 
     <!-- WearOS specific strings (unused in main app module, so we need to suppress the warnings) -->
     <string name="wearos_connected_to" tools:ignore="UnusedResources">Connected to %s</string>
@@ -1077,305 +1065,4 @@
     <string name="wearos_download_to_watch" tools:ignore="UnusedResources">Download to watch</string>
     <string name="wearos_delete_from_watch" tools:ignore="UnusedResources">Delete from watch</string>
     <string name="wearos_on_watch" tools:ignore="UnusedResources">On watch</string>
-    <string name="playlists_label">Playlists</string>
-    <string name="playlists_label_short">Playlists</string>
-    <string name="playlist_new">New playlist</string>
-    <string name="playlist_rename">Rename playlist</string>
-    <string name="playlist_delete">Delete playlist</string>
-    <string name="playlist_delete_confirm">Delete the playlist \"%1$s\"? Your podcasts and episodes are not affected.</string>
-    <string name="playlist_edit_rules">Edit rules</string>
-    <string name="playlist_preview">Preview</string>
-    <plurals name="playlist_preview_summary">
-        <item quantity="one">%d episode · updates as you edit</item>
-        <item quantity="other">%d episodes · updates as you edit</item>
-    </plurals>
-    <plurals name="playlist_rules_preview_summary">
-        <item quantity="one">Preview: %d episode</item>
-        <item quantity="other">Preview: %d episodes</item>
-    </plurals>
-    <string name="playlist_auto_download">Auto-download episodes</string>
-    <string name="playlist_play">Play playlist</string>
-    <string name="playlists_play_from_top">Play playlists from the top</string>
-    <string name="playlists_nothing_to_play">Your playlists have no episodes to play</string>
-    <string name="playlists_all">All playlists</string>
-    <string name="playlist_empty_title">No playlists yet</string>
-    <string name="playlist_empty_message">Create a playlist, then add podcasts to it. For each podcast, you choose which episodes go in and in which order.</string>
-    <string name="playlist_episodes_empty_title">Nothing to play</string>
-    <string name="playlist_episodes_empty_message">This playlist has no unplayed episodes right now. Edit its rules to add podcasts.</string>
-    <string name="playlist_rules_empty_title">No podcasts yet</string>
-    <string name="playlist_rules_empty_message">Add a podcast and choose which of its episodes go into this playlist.</string>
-    <string name="playlist_add_podcast">Add podcast</string>
-    <string name="playlist_choose_podcast">Choose podcasts</string>
-    <string name="playlist_choose_podcast_next">Next</string>
-    <string name="playlist_search_podcasts">Search podcasts</string>
-    <string name="playlist_search_podcasts_none">No podcast matches</string>
-    <string name="playlist_show_added_podcasts">Show added (%d)</string>
-    <string name="playlist_podcast_already_added">%1$s (already added)</string>
-    <string name="playlist_rule_episodes">Episodes</string>
-    <string name="playlist_rule_all_episodes">All unplayed episodes</string>
-    <string name="playlist_rule_limit">Limit to</string>
-    <string name="playlist_rule_pick_from">Pick from</string>
-    <string name="playlist_rule_most_recent">Most recent</string>
-    <string name="playlist_rule_oldest">Oldest unplayed</string>
-    <string name="playlist_rule_play_order">Play order</string>
-    <string name="playlist_rule_oldest_first">Oldest first</string>
-    <string name="playlist_rule_newest_first">Newest first</string>
-    <string name="playlist_rule_priority">Priority (1 = highest)</string>
-    <string name="playlist_rule_priority_value">Priority: %1$d (1 = highest)</string>
-    <string name="playlist_rule_summary">%1$s · %2$s · %3$s</string>
-    <string name="playlist_rule_summary_all">All unplayed</string>
-    <plurals name="playlist_rule_summary_most_recent">
-        <item quantity="one">Most recent episode</item>
-        <item quantity="other">%d most recent</item>
-    </plurals>
-    <plurals name="playlist_rule_summary_oldest">
-        <item quantity="one">Oldest unplayed episode</item>
-        <item quantity="other">%d oldest unplayed</item>
-    </plurals>
-    <string name="playlist_rule_summary_priority">Priority %1$d</string>
-    <plurals name="playlist_num_podcasts">
-        <item quantity="one">%d podcast</item>
-        <item quantity="other">%d podcasts</item>
-    </plurals>
-    <plurals name="playlist_num_episodes">
-        <item quantity="one">%d episode</item>
-        <item quantity="other">%d episodes</item>
-    </plurals>
-    <string name="playlist_summary">%1$s · %2$s</string>
-    <string name="playlist_time_left">%1$s left</string>
-    <string name="playlist_duration_minutes">%1$d min</string>
-    <string name="playlist_duration_hours_minutes">%1$d h %2$d min</string>
-    <string name="playlist_now_playing">Now playing: %1$s</string>
-    <string name="playlist_finished">Playlist finished</string>
-    <string name="playlist_duplicate">Duplicate</string>
-    <string name="playlist_copy_name">%1$s (copy)</string>
-    <plurals name="playlist_hidden_by_filters">
-        <item quantity="one">%d episode is hidden by an episode filter. Check the filter in the podcast\'s settings.</item>
-        <item quantity="other">%d episodes are hidden by episode filters. Check the filters in the podcasts\' settings.</item>
-    </plurals>
-    <string name="feed_skip_forward">Skip forward time</string>
-    <string name="feed_skip_forward_global_short">Same as the global setting</string>
-    <string name="feed_skip_forward_global">Same as the global setting (%1$d s)</string>
-    <string name="feed_skip_forward_message">Fast-forward jumps ahead by this many seconds for this podcast: in the player, the notification, headphones, Android Auto and the watch. Leave empty to use the global setting.</string>
-    <string name="feed_skip_forward_hint">Global: %1$d</string>
-    <string name="feed_skip_forward_use_global">Use global</string>
-    <string name="player_sleep_label">Sleep</string>
-    <string name="player_next_label">Next</string>
-    <string name="pref_player_style_title">Player style</string>
-    <string name="castlist_settings_title">Castlist features</string>
-    <string name="castlist_settings_summary">Player, car player, playlists, episode filter style</string>
-    <string name="castlist_settings_player">Player</string>
-    <string name="pref_player_background_title">Player background</string>
-    <string name="player_background_theme">Theme colour</string>
-    <string name="player_background_gradient">Gradient from cover</string>
-    <string name="player_background_solid">Solid cover colour</string>
-    <string name="player_background_blur">Blurred artwork</string>
-    <string name="pref_player_tint_title">Tint controls with cover colour</string>
-    <string name="pref_player_tint_summary">Play button and progress bar take a colour from the episode\'s artwork</string>
-    <string name="player_style_modern">Castlist: big controls, colours from the artwork</string>
-    <string name="player_style_classic">AntennaPod: the original layout</string>
-    <string name="playlist_show_in_android_auto">Show in Android Auto</string>
-    <plurals name="num_playlists">
-        <item quantity="one">%d playlist</item>
-        <item quantity="other">%d playlists</item>
-    </plurals>
-    <string name="pref_playlist_end_action_title">At the end of a playlist</string>
-    <string name="pref_playlist_end_action_next_playlist">Continue with the next playlist</string>
-    <string name="pref_playlist_end_action_stop">Stop</string>
-    <string name="playlist_rule_auto_download_limit">This playlist auto-downloads, so each podcast needs a number of episodes (up to %1$d).</string>
-    <string name="playlist_auto_download_needs_limit_title">Set a number of episodes first</string>
-    <string name="playlist_auto_download_needs_limit_message">Auto-download needs a number of episodes for each podcast, so it cannot fill your storage. Change the rules set to \"All unplayed\", then turn on auto-download.</string>
-    <string name="playlist_widget_label">Playlists</string>
-    <string name="playlist_widget_description">Start one of your playlists with one tap</string>
-    <string name="playlist_widget_settings_title">Widget playlists</string>
-    <string name="playlist_widget_settings_hint">Pick up to %1$d. Drag to change their order on the widget.</string>
-    <string name="playlist_widget_selected">%1$d of %2$d selected</string>
-    <string name="playlist_widget_add">Add widget</string>
-    <string name="playlist_widget_save">Save</string>
-    <string name="playlist_widget_position">Position %1$d</string>
-    <string name="playlist_widget_not_on_widget">Not on widget</string>
-    <string name="playlist_widget_empty">Tap to create a playlist</string>
-    <string name="playlist_widget_playing">Playing · %1$s</string>
-    <string name="playlist_widget_play">Play %1$s</string>
-    <string name="playlist_widget_pause">Pause %1$s</string>
-    <string name="playlist_widget_preview_name">Playlist</string>
-    <string name="playlist_widget_preview_summary">Tap to play</string>
-    <string name="playlist_add_to_home_screen">Add to home screen</string>
-    <string name="playlist_shortcut_unsupported">Your launcher does not support shortcuts</string>
-    <string name="playlist_no_longer_exists">This playlist no longer exists</string>
-    <string name="pref_episode_filter_style_title">Episode filter style</string>
-    <string name="episode_filter_style_basic">Basic (works with the official AntennaPod)</string>
-    <string name="episode_filter_style_advanced">Advanced (Castlist only)</string>
-    <string name="episode_filter_style_switched_advanced">Podcasts now use their advanced filters. Your basic filters are kept, unchanged, and are ignored while Advanced is on. Switching back to Basic uses them again.</string>
-    <string name="episode_filter_style_switched_basic">Podcasts now use their basic filters. Your advanced filters are kept, unchanged, and are ignored while Basic is on. Switching back to Advanced uses them again.</string>
-    <string name="advanced_filter_title">Episode filter</string>
-    <string name="advanced_filter_save">Save</string>
-    <string name="advanced_filter_intro">Decides which new episodes download automatically and which ones playlists can use. \"Post\" looks in the title and the description. Upper and lower case and accents are ignored.</string>
-    <string name="advanced_filter_keep_label">Only episodes where</string>
-    <string name="advanced_filter_skip_label">Skip episodes where</string>
-    <string name="advanced_filter_keep_empty">No conditions: every episode is kept.</string>
-    <string name="advanced_filter_skip_empty">No conditions: nothing is skipped.</string>
-    <string name="advanced_filter_match_any">Any matches</string>
-    <string name="advanced_filter_match_all">All match</string>
-    <string name="advanced_filter_exclude_wins">Skipping wins when an episode matches both.</string>
-    <string name="advanced_filter_add_condition">Add condition</string>
-    <string name="advanced_filter_remove_condition">Remove condition</string>
-    <string name="advanced_filter_field_post">Post</string>
-    <string name="advanced_filter_field_title">Title</string>
-    <string name="advanced_filter_field_description">Description</string>
-    <string name="advanced_filter_field_length">Length</string>
-    <string name="advanced_filter_op_contains">contains</string>
-    <string name="advanced_filter_op_not_contains">doesn\'t contain</string>
-    <string name="advanced_filter_op_starts_with">starts with</string>
-    <string name="advanced_filter_op_ends_with">ends with</string>
-    <string name="advanced_filter_op_is">is exactly</string>
-    <string name="advanced_filter_op_shorter_than">is shorter than</string>
-    <string name="advanced_filter_op_longer_than">is longer than</string>
-    <string name="advanced_filter_value_hint">Word or phrase</string>
-    <string name="advanced_filter_minutes_hint">Minutes</string>
-    <string name="advanced_filter_whole_word">Whole word (\"war\" won\'t match \"award\")</string>
-    <string name="advanced_filter_condition_post">post</string>
-    <string name="advanced_filter_condition_title">title</string>
-    <string name="advanced_filter_condition_description">description</string>
-    <string name="advanced_filter_condition_text">%1$s %2$s “%3$s”</string>
-    <string name="advanced_filter_condition_whole_word">%1$s (whole word)</string>
-    <string name="advanced_filter_condition_length">length %1$s %2$d min</string>
-    <string name="advanced_filter_copy">Copy from another podcast</string>
-    <string name="advanced_filter_copy_choose">Copy the filter of</string>
-    <string name="advanced_filter_preview">Preview</string>
-    <string name="advanced_filter_preview_summary">%1$d of the last %2$d episodes match</string>
-    <string name="advanced_filter_preview_empty">This podcast has no episodes yet.</string>
-    <string name="advanced_filter_show_kept">Kept (%1$d)</string>
-    <string name="advanced_filter_show_skipped">Skipped (%1$d)</string>
-    <string name="advanced_filter_none_kept">None of these episodes are kept.</string>
-    <string name="advanced_filter_none_skipped">None of these episodes are skipped.</string>
-    <string name="advanced_filter_reason_no_filter">No filter</string>
-    <string name="advanced_filter_reason_kept">Kept: %1$s</string>
-    <string name="advanced_filter_reason_kept_all">Kept: every \"only\" condition matches</string>
-    <string name="advanced_filter_reason_not_kept">Doesn\'t match: %1$s</string>
-    <string name="advanced_filter_reason_not_kept_any">None of the \"only\" conditions match</string>
-    <string name="advanced_filter_reason_skipped">Skipped: %1$s</string>
-    <string name="advanced_filter_reason_skipped_all">Skipped: every skip condition matches</string>
-    <string name="advanced_filter_reason_not_skipped">Not skipped</string>
-    <string name="advanced_filter_summary_none">Advanced · no filter</string>
-    <string name="advanced_filter_summary_keep_any">Only if any: %1$s</string>
-    <string name="advanced_filter_summary_keep_all">Only if all: %1$s</string>
-    <string name="advanced_filter_summary_skip_any">Skip if any: %1$s</string>
-    <string name="advanced_filter_summary_skip_all">Skip if all: %1$s</string>
-    <string name="playlist_downloaded_only">Only downloaded episodes</string>
-    <string name="playlist_episodes_empty_downloaded_message">None of this playlist\'s downloaded episodes are left to play. Turn off \"Only downloaded episodes\" in the menu to see all of them.</string>
-    <string name="playlist_kind_smart">Smart</string>
-    <string name="playlist_kind_manual">Manual</string>
-    <string name="playlist_kind_smart_title">Smart playlist</string>
-    <string name="playlist_kind_smart_description">Rules pick episodes from your podcasts. It refills itself as new episodes come out.</string>
-    <string name="playlist_kind_manual_title">Manual playlist</string>
-    <string name="playlist_kind_manual_description">You add episodes one by one and put them in order. Works like the queue, and you can have as many as you like.</string>
-    <string name="playlist_kind_hint">You can\'t switch later, but a smart playlist can be copied into a manual one.</string>
-    <string name="playlist_name_label">Name</string>
-    <string name="playlist_create">Create</string>
-    <string name="add_to_playlist_label">Add to playlist…</string>
-    <string name="add_to_playlist_title">Add to playlist</string>
-    <string name="add_to_playlist_only_manual">Only manual playlists are listed. Smart playlists fill themselves from their rules.</string>
-    <string name="add_to_playlist_new">New manual playlist</string>
-    <string name="add_to_playlist_done">Done</string>
-    <plurals name="added_to_playlist_message">
-        <item quantity="one">Added to %1$d playlist</item>
-        <item quantity="other">Added to %1$d playlists</item>
-    </plurals>
-    <string name="removed_from_playlist_message">Removed from playlist</string>
-    <string name="remove_from_playlist_label">Remove from playlist</string>
-    <string name="playlist_manual_empty_message">Add episodes from any episode\'s menu: Add to playlist.</string>
-    <string name="playlist_keep_played">Keep played episodes</string>
-    <string name="playlist_play_from_here">Play from here</string>
-    <string name="playlist_convert_to_manual">Copy into a manual playlist</string>
-    <string name="playlist_sort">Sort</string>
-    <string name="playlist_sort_date_old_new">Date, oldest first</string>
-    <string name="playlist_sort_date_new_old">Date, newest first</string>
-    <string name="playlist_sort_duration_short_long">Duration, shortest first</string>
-    <string name="playlist_sort_duration_long_short">Duration, longest first</string>
-    <string name="car_player_title">Car player</string>
-    <string name="car_player_summary">Big buttons for driving, opened from the car button in the player</string>
-    <string name="car_player_disabled">The car player is turned off. Turn it on in Settings, Castlist features.</string>
-    <string name="car_exit">Close car player</string>
-    <string name="car_next_episode">Next episode</string>
-    <string name="car_next_chapter">Next chapter</string>
-    <string name="car_pinned">Pinned</string>
-    <string name="car_back_to_player">Back to player</string>
-    <string name="car_podcasts">Podcasts</string>
-    <string name="car_skipped">Skipped to next episode</string>
-    <string name="car_playing">Playing</string>
-    <string name="car_seconds">%1$ds</string>
-    <string name="car_source">%1$s · %2$s</string>
-    <plurals name="car_episodes_left">
-        <item quantity="one">%d left</item>
-        <item quantity="other">%d left</item>
-    </plurals>
-    <plurals name="car_num_devices">
-        <item quantity="one">%d device</item>
-        <item quantity="other">%d devices</item>
-    </plurals>
-    <plurals name="car_num_podcasts">
-        <item quantity="one">%d podcast</item>
-        <item quantity="other">%d podcasts</item>
-    </plurals>
-    <string name="car_nothing_playing">Nothing playing</string>
-    <string name="car_podcast_nothing">No unplayed episodes in this podcast</string>
-    <string name="car_pinned_hint">Drag to set the order in the car</string>
-    <string name="car_pinned_count">%1$d of %2$d</string>
-    <string name="car_pins_full">All 8 slots are used. Remove one to add another.</string>
-    <string name="car_pins_full_menu">All 8 car player slots are used. Remove one in Settings, Castlist features, Pinned.</string>
-    <string name="car_add_playlist">Add playlist</string>
-    <string name="car_add_podcast">Add podcast</string>
-    <string name="car_nothing_to_add">Everything is already pinned.</string>
-    <string name="car_unpin">Unpin</string>
-    <string name="car_pinned_toast">Pinned to the car player</string>
-    <string name="car_unpinned_toast">Removed from the car player</string>
-    <string name="car_pin_menu">Pin to car player</string>
-    <string name="pref_car_next_title">Next button</string>
-    <string name="pref_car_next_episode">Next episode</string>
-    <string name="pref_car_next_chapter">Next chapter, then the next episode after the last one</string>
-    <string name="pref_car_next_both">Both: Next chapter and Next episode</string>
-    <string name="pref_car_keep_screen_on_title">Keep screen on</string>
-    <string name="pref_car_screen_on_always">Always, while the car player is open</string>
-    <string name="pref_car_screen_on_charging">Only when charging</string>
-    <string name="pref_car_screen_on_never">Never</string>
-    <string name="car_bluetooth_title">Open when connected to</string>
-    <string name="car_bluetooth_off">Off. Pick your car\'s Bluetooth to open the car player when it connects.</string>
-    <string name="car_bluetooth_picker_title">Car Bluetooth devices</string>
-    <string name="car_bluetooth_none_paired">No paired Bluetooth devices. Pair your car in Android\'s Bluetooth settings first.</string>
-    <string name="car_bluetooth_permission_needed">Castlist needs the Nearby devices permission to know when your car connects.</string>
-    <string name="car_bluetooth_notification_title">Notification when connected</string>
-    <string name="car_bluetooth_notification_summary">Tap it to open the car player, for example when the phone is locked</string>
-    <string name="car_bluetooth_channel_description">Shown when your car\'s Bluetooth connects</string>
-    <string name="car_bluetooth_connected">Connected to %1$s</string>
-    <string name="car_bluetooth_open">Tap to open the car player</string>
-    <string name="pref_car_shortcut_title">Add to home screen</string>
-    <string name="pref_car_shortcut_summary">A shortcut that opens the car player</string>
-
-    <!-- Castlist: playlists on the watch -->
-    <string name="watch_sync_category">Watch</string>
-    <string name="pref_watch_sync_title">Play playlists on the watch</string>
-    <string name="pref_watch_sync_summary">Copy chosen playlists to the watch and play them there, even without the phone</string>
-    <string name="pref_watch_synced_playlists_title">Synced playlists</string>
-    <string name="pref_watch_synced_playlists_summary">%1$s · turn on \"Sync to watch\" in a playlist\'s menu</string>
-    <string name="pref_watch_synced_playlists_none">None yet · turn on \"Sync to watch\" in a playlist\'s menu</string>
-    <string name="pref_watch_episodes_title">Episodes per playlist</string>
-    <string name="pref_watch_storage_title">Watch storage limit</string>
-    <string name="pref_watch_wifi_title">Download on the watch\'s Wi-Fi</string>
-    <string name="pref_watch_wifi_summary">Faster than copying from the phone. Never over the watch\'s mobile data</string>
-    <string name="pref_watch_sync_now_title">Sync now</string>
-    <string name="pref_watch_sync_now_summary">Syncs on its own while the watch charges</string>
-    <string name="pref_watch_sync_now_status">Syncs on its own while the watch charges. Last sync %1$s · %2$s</string>
-    <string name="watch_sync_now_sent">Sync started. Keep the watch near the phone.</string>
-    <string name="watch_sync_turn_off_title">Turn off playlists on the watch?</string>
-    <string name="watch_sync_turn_off_message">The episodes copied to the watch are deleted the next time it connects.</string>
-    <string name="watch_sync_turn_off_confirm">Turn off</string>
-    <string name="playlist_sync_to_watch">Sync to watch</string>
-    <plurals name="playlist_sync_to_watch_on">
-        <item quantity="one">The next episode goes to the watch on its next sync</item>
-        <item quantity="other">The next %1$d episodes go to the watch on its next sync</item>
-    </plurals>
-    <string name="watch_episodes_next">Next %1$d</string>
-    <string name="watch_storage_gb">%1$d GB</string>
-    <string name="watch_storage_used">%1$s of %2$s</string>
 </resources>
