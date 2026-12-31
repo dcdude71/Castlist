@@ -6,6 +6,7 @@ import android.util.TypedValue;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.util.Pair;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -57,13 +58,14 @@ public final class AddToPlaylistDialog {
                     if (result.first.isEmpty()) {
                         createAndAdd(context, episodes);
                     } else {
-                        showChoices(context, episodes, result.first, result.second);
+                        createChoices(context, episodes, result.first, result.second).show();
                     }
                 }, error -> Log.e(TAG, Log.getStackTraceString(error)));
     }
 
-    private static void showChoices(@NonNull Context context, @NonNull List<FeedItem> episodes,
-                                    @NonNull List<Playlist> playlists, @NonNull Set<Long> containing) {
+    @NonNull
+    static AlertDialog createChoices(@NonNull Context context, @NonNull List<FeedItem> episodes,
+                                     @NonNull List<Playlist> playlists, @NonNull Set<Long> containing) {
         CharSequence[] names = new CharSequence[playlists.size()];
         boolean[] initial = new boolean[playlists.size()];
         for (int i = 0; i < playlists.size(); i++) {
@@ -77,10 +79,9 @@ public final class AddToPlaylistDialog {
         hint.setText(R.string.add_to_playlist_only_manual);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         hint.setTextColor(ThemeUtils.getColorFromAttr(context, android.R.attr.textColorSecondary));
-        new MaterialAlertDialogBuilder(context)
+        AlertDialog choices = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.add_to_playlist_title)
                 .setMultiChoiceItems(names, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
-                .setView(hint)
                 .setPositiveButton(R.string.add_to_playlist_done, (dialog, which) -> {
                     List<Long> addTo = new ArrayList<>();
                     List<Long> removeFrom = new ArrayList<>();
@@ -102,7 +103,10 @@ public final class AddToPlaylistDialog {
                 })
                 .setNeutralButton(R.string.playlist_new, (dialog, which) -> createAndAdd(context, episodes))
                 .setNegativeButton(R.string.cancel_label, null)
-                .show();
+                .create();
+        // Not setView: next to a list, that lets a long list push the buttons out of the dialog
+        choices.getListView().addFooterView(hint, null, false);
+        return choices;
     }
 
     private static void createAndAdd(@NonNull Context context, @NonNull List<FeedItem> episodes) {
